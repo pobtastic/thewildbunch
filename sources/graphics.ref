@@ -4,142 +4,82 @@
 Four custom-<code>CHARS</code> <code>PRINT</code> layers (lines 5019-5120),
 then cowboy frames at 5200/5250 and the hit overlay at 5300-5305.
 
-#HTML(
-<table>
-  <tr>
-    <th>Ready (5120)</th>
-    <th>Drawing... (5200)</th>
-  </tr>
-  <tr>
-    <td><img src="../#IF({vars[pub]}>2)(../)images/gunfight.png" alt="Gunfight ready"/></td>
-    <td><img src="../#IF({vars[pub]}>2)(../)images/gunfight-draw1.png" alt="Gunfight drawing"/></td>
-  </tr>
-  <tr>
-    <th>Shooting (5250)</th>
-    <th>Hit — AAAGGH! (5300-5305)</th>
-  </tr>
-  <tr>
-    <td><img src="../#IF({vars[pub]}>2)(../)images/gunfight-draw2.png" alt="Gunfight shooting"/></td>
-    <td><img src="../#IF({vars[pub]}>2)(../)images/gunfight-aaaggh.png" alt="Gunfight AAAGGH"/></td>
-  </tr>
-</table>
-)
+#UDGTABLE(default,centre,centre)
+{ =h Ready (5120)
+| =h Drawing... (5200) }
+{ #CALL(gunfight(ready,gunfight))
+| #CALL(gunfight(drawing,gunfight-draw1)) }
+{ =h Shooting (5250)
+| =h Hit — AAAGGH! (5300-5305) }
+{ #CALL(gunfight(shooting,gunfight-draw2))
+| #CALL(gunfight(hit,gunfight-aaaggh)) }
+UDGTABLE#
 
 [Graphics:Town Map]
 Lines 310-325 (<code>~</code> border, <code>_</code> cacti, compass).
 
-#HTML(
-<table>
-  <tr>
-    <td><img src="../#IF({vars[pub]}>2)(../)images/town-map.png" alt="Town map"/></td>
-  </tr>
-</table>
-)
+#UDGTABLE(default,centre)
+{ #CALL(town_map(town-map)) }
+UDGTABLE#
 
 [Graphics:Top Grade Screen]
 Lines 9800 / #R$F35A and 9525.
 
-#HTML(
-<table>
-  <tr>
-    <td><img src="../#IF({vars[pub]}>2)(../)images/top-grade.png" alt="Top grade screen"/></td>
-  </tr>
-</table>
-)
+#UDGTABLE(default,centre)
+{ #CALL(top_grade(top-grade)) }
+UDGTABLE#
 
 [Graphics:Prisoner Screen]
 Lines 9870-9871 / #R$F37B, #R$F320 and 9525.
 
-#HTML(
-<table>
-  <tr>
-    <td><img src="../#IF({vars[pub]}>2)(../)images/ending.png" alt="Prisoner screen"/></td>
-  </tr>
-</table>
-)
+#UDGTABLE(default,centre)
+{ #CALL(prisoner(ending)) }
+UDGTABLE#
 
 [Graphics:R.I.P. Screen]
 Lines 9850 and 9525.
 
-#HTML(
-<table>
-  <tr>
-    <td><img src="../#IF({vars[pub]}>2)(../)images/rip.png" alt="R.I.P. screen"/></td>
-  </tr>
-</table>
-)
+#UDGTABLE(default,centre)
+{ #CALL(rip(rip)) }
+UDGTABLE#
 
 [Graphics:Wanted Posters]
 Lines 7000-7140. The face is shared; <code>D$(L)</code> selects extras
 (patch, scar, moustache, missing ear, &amp;c. — DATA at 9001-9012).
 
-#HTML(
-<table>
-  <tr>
-    <th>Harry Longbough (L=2, limp)</th>
-    <th>Harvey Logan (L=3, eyepatch)</th>
-  </tr>
-  <tr>
-    <td><img src="../#IF({vars[pub]}>2)(../)images/wanted-poster.png" alt="Wanted poster Longbough"/></td>
-    <td><img src="../#IF({vars[pub]}>2)(../)images/wanted-poster-eyepatch.png" alt="Wanted poster Logan eyepatch"/></td>
-  </tr>
-</table>
-)
+#UDGTABLE(default,centre,centre)
+{ =h Harry Longbough (L=2, limp)
+| =h Harvey Logan (L=3, eyepatch) }
+{ #CALL(poster(longbough,wanted-poster))
+| #CALL(poster(logan,wanted-poster-eyepatch)) }
+UDGTABLE#
 
 [Graphics:Wanted-Poster Face Overlays]
 Base face (lines 7010-7065) plus <code>D$(L)</code> extras from DATA
 9001-9012. Limps (left/right) only change the DESCRIPTION text — the face
 is unchanged.
 
-#HTML(
-<table>
-  <tr>
-    <th>Base</th>
-    <th>Moustache</th>
-  </tr>
-  <tr>
-    <td><img src="../#IF({vars[pub]}>2)(../)images/wanted-face.png" alt="Base face"/></td>
-    <td><img src="../#IF({vars[pub]}>2)(../)images/wanted-face-a-moustache.png" alt="Moustache"/></td>
-  </tr>
-  <tr>
-    <th>Patch on right eye</th>
-    <th>Patch on left eye</th>
-  </tr>
-  <tr>
-    <td><img src="../#IF({vars[pub]}>2)(../)images/wanted-face-patch-on-right-eye.png" alt="Patch on right eye"/></td>
-    <td><img src="../#IF({vars[pub]}>2)(../)images/wanted-face-patch-on-left-eye.png" alt="Patch on left eye"/></td>
-  </tr>
-  <tr>
-    <th>Scar on left cheek</th>
-    <th>Scar on right cheek</th>
-  </tr>
-  <tr>
-    <td><img src="../#IF({vars[pub]}>2)(../)images/wanted-face-scar-on-left-cheek.png" alt="Scar on left cheek"/></td>
-    <td><img src="../#IF({vars[pub]}>2)(../)images/wanted-face-scar-on-right-cheek.png" alt="Scar on right cheek"/></td>
-  </tr>
-  <tr>
-    <th>No left ear</th>
-    <th>No right ear</th>
-  </tr>
-  <tr>
-    <td><img src="../#IF({vars[pub]}>2)(../)images/wanted-face-no-left-ear.png" alt="No left ear"/></td>
-    <td><img src="../#IF({vars[pub]}>2)(../)images/wanted-face-no-right-ear.png" alt="No right ear"/></td>
-  </tr>
-  <tr>
-    <th>No eyebrows</th>
-    <th>Left earring</th>
-  </tr>
-  <tr>
-    <td><img src="../#IF({vars[pub]}>2)(../)images/wanted-face-no-eyebrows.png" alt="No eyebrows"/></td>
-    <td><img src="../#IF({vars[pub]}>2)(../)images/wanted-face-a-left-earing.png" alt="Left earring"/></td>
-  </tr>
-  <tr>
-    <th>Right earring</th>
-    <th></th>
-  </tr>
-  <tr>
-    <td><img src="../#IF({vars[pub]}>2)(../)images/wanted-face-a-right-earing.png" alt="Right earring"/></td>
-    <td></td>
-  </tr>
-</table>
-)
+#UDGTABLE(default,centre,centre)
+{ =h,c2 Base }
+{ =c2 #CALL(face(none,wanted-face)) }
+{ =h Moustache
+| =h No eyebrows }
+{ #CALL(face(a-moustache,wanted-face-a-moustache))
+| #CALL(face(no-eyebrows,wanted-face-no-eyebrows)) }
+{ =h Patch on right eye
+| =h Patch on left eye }
+{ #CALL(face(patch-on-right-eye,wanted-face-patch-on-right-eye))
+| #CALL(face(patch-on-left-eye,wanted-face-patch-on-left-eye)) }
+{ =h Scar on left cheek
+| =h Scar on right cheek }
+{ #CALL(face(scar-on-left-cheek,wanted-face-scar-on-left-cheek))
+| #CALL(face(scar-on-right-cheek,wanted-face-scar-on-right-cheek)) }
+{ =h No left ear
+| =h No right ear }
+{ #CALL(face(no-left-ear,wanted-face-no-left-ear))
+| #CALL(face(no-right-ear,wanted-face-no-right-ear)) }
+{ =h Left earring
+| =h Right earring }
+{ #CALL(face(a-left-earing,wanted-face-a-left-earing))
+| #CALL(face(a-right-earing,wanted-face-a-right-earing)) }
+UDGTABLE#

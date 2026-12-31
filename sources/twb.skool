@@ -1,7 +1,13 @@
-@org=$4000
+@start
+@set-handle-unsupported-macros=1
 @expand=#DEF1(#SKOOLKID(addr,anchor=0)(name)#HTML(<a rel="noopener nofollow" href="https://skoolkit.ca/disassemblies/rom/#IF({{mode[base]}}==16)(hex/)asm/#IF({{mode[base]}}==16)(#EVAL({addr},16,4),#EVAL({addr})).html#IF({anchor})(#CHR(35)#IF({{mode[base]}}==16)(#EVAL({anchor},16,4),#EVAL({anchor})))">){name}#HTML(</a>))
 
+@org=$4000
 ; Loading Screen
+;
+; Shown while the game is loading.
+;
+; .
 ;
 ; #UDGTABLE
 ; { =h The Wild Bunch Loading Screen. }
@@ -227,20 +233,20 @@ b$4000 DEFB $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,
 
 i$5B00
 
+@org=$5B01
 ; Bootstrap Workspace
 ;
 ; Tape payload for #R$E933. The first #N$3E bytes replace the decoy
-; line at #SKOOLKID$5C53(PROG) with the opening of BASIC line #N$15; the
-; two words that follow feed reclaim and #SKOOLKID$5C42(NEWPPC).
+; line at #SKOOLKID$5C53(PROG) with the opening of BASIC line 15.
 ;
 ; .
 ;
 ; BASIC line header (big-endian line number, little-endian length).
 @label=Bootstrap_Workspace
-b$5B01 DEFB $00,$0F                         ; Line number #N$000F (#N$15).
- $5B03 DEFB $6F,$00                         ; Length #N$006F (body continues
-                                            ; past this copy into PROG).
-; Start of line #N$15 body (tokens), copied over PROG:
+b$5B01 DEFB $00,$0F                         ; Line number 15.
+ $5B03 DEFB $6F,$00                         ; Length #N($006F,$04,$04) (the rest of the line is already in place
+                                            ; after #SKOOLKID$5C53(PROG)).
+; Start of the body of line 15 (tokens):
 ; #HTML(<code>PAPER R: CLS: PRINT AT 6,9;"HOWDY PARDNER!": PRINT: PRINT
 ; TAB 4;"WHAT "</code>).
  $5B05 DEFB $DA,$52,$3A,$FB,$3A,$F5,$AC,$36
@@ -251,25 +257,34 @@ b$5B01 DEFB $00,$0F                         ; Line number #N$000F (#N$15).
  $5B2D DEFB $F5,$3A,$F5,$AD,$34,$0E,$00,$00
  $5B35 DEFB $04,$00,$00,$3B,$22,$57,$48,$41
  $5B3D DEFB $54,$20
-; End address for #SKOOLKID$19E5(RECLAIM-1), read at #R$E974.
-@label=Bootstrap_Reclaim_End
+; Fetched at #R$E973(#N$E974) but overwritten before anything uses it.
+@label=Bootstrap_Unused_Word
  $5B3F DEFW $0000
-; Line number written to #SKOOLKID$5C42(NEWPPC) (#N$270F = 9999).
+; Line number written to #SKOOLKID$5C42(NEWPPC) (9999).
 @label=Bootstrap_New_Line
  $5B41 DEFW $270F
+; The last #N$05 bytes of the payload aren't used.
+ $5B43 DEFB $FF,$FF,$00,$00,$00
 
-i$5B43
+i$5B48
 
 i$5C00
 
+@org=$5CCB
 ; BASIC Program
 ;
 ; The game is mostly Sinclair BASIC. See the recovered listing on the
-; #LINK(Basic)(BASIC listing) page. #HTML(<code>LIST</code> only shows line 1;
-; line 15's header is corrupted on the tape so listing stops. The program
-; still runs. Line 1 does <code>RANDOMIZE USR (VARS-#N$74)</code> digits
-; show #N($8C), hidden float #N$74 entering #R$E933.)
-@label=BasicProgram
+; #LINK(Basic)(BASIC listing) page. #HTML(<code>LIST</code> shows nothing
+; useful. Line 1 starts with five cursor-lefts, <code>PAPER 7</code> and
+; <code>INK 7</code>, so its text can't be seen, and the false line header at
+; #R$5D06 stops the listing. #R$E933 replaces both when the game starts.)
+;
+; .
+;
+; #HTML(The numbers in line 1 are false too. The digits are 5, 6, 2 and
+; 140, but the hidden floating-point values which BASIC uses are 23627, 23628,
+; 256 and 116, so <code>RANDOMIZE USR</code> enters #R$E933.)
+@label=BASIC_Program
 b$5CCB DEFB $00,$01,$37,$00,$08,$08,$08,$08 ; {Line 1: RANDOMIZE USR ((PEEK
  $5CD3 DEFB $08,$11,$07,$10,$07,$F9,$C0,$28 ; 23627)+((PEEK 23628)*256)-116).
  $5CDB DEFB $28,$BE,$35,$0E,$00,$00,$4B,$5C ;
@@ -435,8 +450,8 @@ b$5CCB DEFB $00,$01,$37,$00,$08,$08,$08,$08 ; {Line 1: RANDOMIZE USR ((PEEK
  $619D DEFB $22,$3B,$DA,$36,$0E,$00,$00,$06 ;
  $61A5 DEFB $00,$00,$3B,$53,$24,$3B,$DA,$52 ;
  $61AD DEFB $3B,$22,$7E,$22,$3A,$F3,$4E,$0D ; }
- $61B5 DEFB $01,$3B,$C3,$00,$F5,$DA,$36,$0E ; {Line 315: PRINT PAPER 6;AT 7,6;"_";AT 2,9;"4";AT 5,3;"5   _";AT
- $61BD DEFB $00,$00,$06,$00,$00,$3B,$AC,$37 ; 6,9;"_   3";TAB 21;"1";AT 9,10;"2";AT 3,27;"N";AT 4,27;"↑".
+ $61B5 DEFB $01,$3B,$C3,$00,$F5,$DA,$36,$0E ; {Line 315: PRINT PAPER 6;AT 7,6;"_";AT 2,9;"4▘";AT 5,3;"5▜   _";AT
+ $61BD DEFB $00,$00,$06,$00,$00,$3B,$AC,$37 ; 6,9;"_   ▝3";TAB 21;"▝1";AT 9,10;"▝2";AT 3,27;"N";AT 4,27;"↑".
  $61C5 DEFB $0E,$00,$00,$07,$00,$00,$2C,$36 ;
  $61CD DEFB $0E,$00,$00,$06,$00,$00,$3B,$22 ;
  $61D5 DEFB $5F,$22,$3B,$AC,$32,$0E,$00,$00 ;
@@ -2885,10 +2900,10 @@ b$5CCB DEFB $00,$01,$37,$00,$08,$08,$08,$08 ; {Line 1: RANDOMIZE USR ((PEEK
  $AA5B DEFB $75,$76,$20,$77,$78,$79,$7A,$11 ;
  $AA63 DEFB $01,$10,$07,$7B,$7C,$7D,$10,$00 ;
  $AA6B DEFB $11,$07,$7E,$20,$7F,$22,$0D     ; }
- $AA72 DEFB $13,$BA,$26,$01,$F4,$32,$33,$36 ; {Line 5050: POKE 23607,248: PRINT AT 12,11;"!""#$   %&'()*
- $AA7A DEFB $30,$37,$0E,$00,$00,$37,$5C,$00 ; +,-./012345   6789:      ;<=>?@ABC D EFGHIJKLMNOP";TAB 21;"QRSTUVW X
- $AA82 DEFB $2C,$32,$34,$38,$0E,$00,$00,$F8 ; YZ[\]↑_";TAB 24;"£abcdefghi";TAB 25;"jklmnop";TAB 26;"qrstuvwxy";TAB 28;"z
- $AA8A DEFB $00,$00,$3A,$F5,$AC,$31,$32,$0E ; {|}~©";TAB 32.
+ $AA72 DEFB $13,$BA,$26,$01,$F4,$32,$33,$36 ; {Line 5050: POKE 23607,248: PRINT AT
+ $AA7A DEFB $30,$37,$0E,$00,$00,$37,$5C,$00 ; 12,11;"!""#$   %&'()*  +,-./012345   6789:      ;<=>?@ABC D EFGHIJKLM█NOP";TAB
+ $AA82 DEFB $2C,$32,$34,$38,$0E,$00,$00,$F8 ; 21;"QRS██TUVW X  YZ[\██]↑_";TAB 24;"£a███bcdefg███hi";TAB
+ $AA8A DEFB $00,$00,$3A,$F5,$AC,$31,$32,$0E ; 25;"jkl████████mnop";TAB 26;"qrstuv███wxy";TAB 28;"z {|█}~©";TAB 32.
  $AA92 DEFB $00,$00,$0C,$00,$00,$2C,$31,$31 ;
  $AA9A DEFB $0E,$00,$00,$0B,$00,$00,$3B,$10 ;
  $AAA2 DEFB $00,$22,$11,$07,$21,$22,$22,$11 ;
@@ -3224,9 +3239,9 @@ b$5CCB DEFB $00,$01,$37,$00,$08,$08,$08,$08 ; {Line 1: RANDOMIZE USR ((PEEK
  $B456 DEFB $1B,$58,$0E,$00,$DA,$B0,$22,$37 ; {Line 7000: PAPER VAL "7": INK
  $B45E DEFB $22,$3A,$D9,$B0,$22,$39,$22,$3A ; VAL "9": CLS.
  $B466 DEFB $FB,$0D                         ; }
- $B468 DEFB $1B,$59,$83,$00,$F5,$22,$20,$20 ; {Line 7001: PRINT "        ": PRINT "              ": PRINT "
- $B470 DEFB $20,$8C,$88,$8C,$88,$20,$84,$8C ;     ": PRINT "         ".
- $B478 DEFB $20,$20,$8C,$20,$8C,$88,$84,$8C ;
+ $B468 DEFB $1B,$59,$83,$00,$F5,$22,$20,$20 ; {Line 7001: PRINT "   ▄▖▄▖ ▗▄  ▄ ▄▖▗▄▄▄ ▄▄▄▖▗▄▄": PRINT
+ $B470 DEFB $20,$8C,$88,$8C,$88,$20,$84,$8C ; "   ▐▗▐  ▌ ▌ ▐▚▐ ▐ ▌▐ ▐  ▌ ▌ ▚": PRINT "   ▐▐▐  ▛▀▌ ▐▐▐   ▌  ▐▀▘▖ ▌ ▐": PRINT
+ $B478 DEFB $20,$20,$8C,$20,$8C,$88,$84,$8C ; "   ▐▘▜ ▗▙▗▙ ▟▖▜  ▗▙  ▟▄▄▌▗▙▄▘".
  $B480 DEFB $8C,$8C,$20,$8C,$8C,$8C,$88,$84 ;
  $B488 DEFB $8C,$8C,$22,$3A,$F5,$22,$20,$20 ;
  $B490 DEFB $20,$85,$84,$85,$20,$20,$8A,$20 ;
@@ -4068,8 +4083,8 @@ b$5CCB DEFB $00,$01,$37,$00,$08,$08,$08,$08 ; {Line 1: RANDOMIZE USR ((PEEK
  $CDF8 DEFB $22,$CE,$11,$00,$F5,$22,$20,$22 ; {Line 8910: PRINT "
  $CE00 DEFB $3B,$44,$24,$28,$4D,$42,$29,$3B ; ";D$(MB);"""".
  $CE08 DEFB $22,$22,$22,$22,$0D             ; }
- $CE0D DEFB $22,$D3,$41,$01,$F5,$AC,$31,$30 ; {Line 8915: PRINT AT 10,R;"THE MAN COUGHS AND DIES."," YOU PICK UP A
- $CE15 DEFB $0E,$00,$00,$0A,$00,$00,$2C,$52 ; COLT 45 THAT MUST BELONG TO THE MURDERER.","  AT THAT MOMENT THE SHERIFF","
+ $CE0D DEFB $22,$D3,$41,$01,$F5,$AC,$31,$30 ; {Line 8915: PRINT AT 10,R;"THE MAN COUGHS AND DIES."," YOU PICK UP
+ $CE15 DEFB $0E,$00,$00,$0A,$00,$00,$2C,$52 ; A COLT 45 THAT MUST BELONG TO THE MURDERER.","  AT THAT MOMENT THE SHERIFF","
  $CE1D DEFB $3B,$22,$54,$48,$45,$20,$4D,$41 ; RIDES UP.HE SEES YOU WITH THE   BODY AND THE GUN IN YOUR HAND.  HE
  $CE25 DEFB $4E,$20,$43,$4F,$55,$47,$48,$53 ; SHOUTS;""DON'T MOVE OR I'LL   FILL YOU FULL OF LEAD!"""," YOU RUN OFF INTO THE
  $CE2D DEFB $20,$41,$4E,$44,$20,$44,$49,$45 ; NIGHT WITH BULLETS FLYING PAST YOUR HEAD.".
@@ -4876,9 +4891,9 @@ b$5CCB DEFB $00,$01,$37,$00,$08,$08,$08,$08 ; {Line 1: RANDOMIZE USR ((PEEK
  $E616 DEFB $00,$0D,$00,$00,$3B,$46,$24,$3A ;
  $E61E DEFB $EC,$39,$35,$32,$35,$0E,$00,$00 ;
  $E626 DEFB $35,$25,$00,$0D                 ; }
- $E62A DEFB $26,$7A,$95,$00,$E7,$52,$3A,$DA ; {Line 9850: BORDER R: PAPER R: INK O: CLS : LET S$="": FOR N=U TO 13:
- $E632 DEFB $52,$3A,$D9,$4F,$3A,$FB,$3A,$F1 ; PRINT AT N,13;S$: NEXT N: FOR N=4 TO 6: PRINT AT N,10;S$;S$;S$: NEXT N: INK 9:
- $E63A DEFB $53,$24,$3D,$22,$8F,$8F,$8F,$22 ; PRINT PAPER O;AT 5,12;"R.I.P": GO TO 9525.
+ $E62A DEFB $26,$7A,$95,$00,$E7,$52,$3A,$DA ; {Line 9850: BORDER R: PAPER R: INK O: CLS : LET S$="███": FOR N=U TO
+ $E632 DEFB $52,$3A,$D9,$4F,$3A,$FB,$3A,$F1 ; 13: PRINT AT N,13;S$: NEXT N: FOR N=4 TO 6: PRINT AT N,10;S$;S$;S$: NEXT N:
+ $E63A DEFB $53,$24,$3D,$22,$8F,$8F,$8F,$22 ; INK 9: PRINT PAPER O;AT 5,12;"R.I.P": GO TO 9525.
  $E642 DEFB $3A,$EB,$4E,$3D,$55,$CC,$31,$33 ;
  $E64A DEFB $0E,$00,$00,$0D,$00,$00,$3A,$F5 ;
  $E652 DEFB $AC,$4E,$2C,$31,$33,$0E,$00,$00 ;
@@ -4897,9 +4912,9 @@ b$5CCB DEFB $00,$01,$37,$00,$08,$08,$08,$08 ; {Line 1: RANDOMIZE USR ((PEEK
  $E6BA DEFB $32,$35,$0E,$00,$00,$35,$25,$00 ;
  $E6C2 DEFB $0D                             ; }
  $E6C3 DEFB $26,$8E,$F1,$00,$DA,$52,$3A,$E7 ; {Line 9870: PAPER R: BORDER R: INK 0: CLS : LET X=62331: LET T=29:
- $E6CB DEFB $52,$3A,$D9,$30,$0E,$00,$00,$00 ; PRINT AT R,9;"";AT 14,9;"": FOR N=INT PI TO 13: PRINT PAPER 5;AT N,9;"
- $E6D3 DEFB $00,$00,$3A,$FB,$3A,$F1,$58,$3D ; ": NEXT N: GO SUB 9900: LET X=62240: FOR N=1 TO 28: PLOT PEEK X,PEEK (X+1):
- $E6DB DEFB $36,$32,$33,$33,$31,$0E,$00,$00 ; LET X=X+2: NEXT N.
+ $E6CB DEFB $52,$3A,$D9,$30,$0E,$00,$00,$00 ; PRINT AT R,9;"█████████████";AT 14,9;"█████████████": FOR N=INT PI TO 13:
+ $E6D3 DEFB $00,$00,$3A,$FB,$3A,$F1,$58,$3D ; PRINT PAPER 5;AT N,9;"█  ▌  ▌  ▌  █": NEXT N: GO SUB 9900: LET X=62240: FOR
+ $E6DB DEFB $36,$32,$33,$33,$31,$0E,$00,$00 ; N=1 TO 28: PLOT PEEK X,PEEK (X+1): LET X=X+2: NEXT N.
  $E6E3 DEFB $7B,$F3,$00,$3A,$F1,$54,$3D,$32 ;
  $E6EB DEFB $39,$0E,$00,$00,$1D,$00,$00,$3A ;
  $E6F3 DEFB $F5,$AC,$52,$2C,$39,$0E,$00,$00 ;
@@ -4978,8 +4993,8 @@ b$5CCB DEFB $00,$01,$37,$00,$08,$08,$08,$08 ; {Line 1: RANDOMIZE USR ((PEEK
 
 ; BASIC Terminator
 ;
-; #HTML(#N$FFFF marker after the BASIC program, followed by two spare bytes
-; before the <code>USR</code> target.)
+; #HTML(#N$FFFF marker after the BASIC program, followed by two spare
+; bytes before the <code>USR</code> target.)
 @label=BASIC_Terminator
 b$E92F DEFB $FF,$FF
 
@@ -4988,50 +5003,58 @@ u$E931 DEFB $C4,$00
 
 ; Run Bootstrap
 ;
-; One-shot startup trampoline. BASIC line 1 enters here via
-; USR(VARS-#N$74). It is not game logic: it finishes the load, replaces the
-; decoy line 1 at #SKOOLKID$5C53(PROG) with the real opening from #R$5B01,
-; points BASIC at line #N$270F via #SKOOLKID$5C42(NEWPPC) (that line
-; #HTML(<code>GO TO</code>s 15), then reclaims this stub with
-; #SKOOLKID$19E5(RECLAIM-1) and falls into the interpreter. It never returns
-; from #HTML(<code>USR</code>).
+; One-shot loader stub, entered from line 1 of the BASIC program. It
+; finishes the load, replaces the decoy line at #SKOOLKID$5C53(PROG) with the
+; real opening from #R$5B01, points BASIC at line 9999 via
+; #SKOOLKID$5C42(NEWPPC), then reclaims its own memory with
+; #SKOOLKID$19E5(RECLAIM-1). #HTML(That returns to the <code>USR</code>
+; function as normal, and BASIC carries on from that line, which goes to line
+; 15 to start the game.)
 ;
 ; .
 ;
-; Point #REGix at the machine stack and read the USR return word.
+; Find the error return address on the machine stack, which is where
+; #SKOOLKID$5C3D(ERR_SP) points.
 @label=Run_Bootstrap
 c$E933 LD IX,$0000     ; Clear #REGix.
  $E937 ADD IX,SP       ; Point #REGix at the machine stack.
- $E939 LD A,(IX+$14)   ; Fetch the low byte of the USR return address into
+ $E939 LD A,(IX+$14)   ; Fetch the low byte of the error return address into
                        ; #REGa.
-; Shuffle the USR return address and stash the reclaim start.
+; Scramble the error return address, so that an error or BREAK no longer
+; returns to the normal ROM error handler.
  $E93C DI              ; Disable interrupts.
- $E93D SLA (IX+$15)    ; Shift the high byte of the USR return address right.
- $E941 SLA A           ; Shift the low byte of the USR return address left.
- $E943 LD (IX+$14),A   ; Write the shuffled low byte back to the stack frame.
- $E946 XOR (IX+$15)    ; Mix in the high byte of the USR return address.
+ $E93D SLA (IX+$15)    ; Shift the high byte of the error return address left.
+ $E941 SLA A           ; Shift the low byte of the error return address left.
+ $E943 LD (IX+$14),A   ; Write the scrambled low byte back to the stack.
+ $E946 XOR (IX+$15)    ; Mix in the scrambled high byte (the result isn't
+                       ; used).
  $E949 PUSH BC         ; Stash the reclaim start address on the stack.
-; Prepare flags and timing for the pilot-tone search.
+; Get ready to search for the pilot tone. Only the value in #REGc matters
+; here, as nothing uses #REGix or the saved flags before they're replaced.
  $E94A LD IX,$0001     ; Set #REGix to #N($0001,$04,$04).
- $E94E AND A           ; Clear the carry flag.
- $E94F SCF             ; Set the carry flag.
- $E950 EX AF,AF'       ; Switch to the shadow flags.
+ $E94E AND A           ; {Save the flags with carry set.
+ $E94F SCF             ;
+ $E950 EX AF,AF'       ; }
  $E951 LD C,$22        ; Set the EAR/border state in #REGc to #N$22.
 ; Listen for six double edges that look like a pilot pulse.
 @label=Run_Bootstrap_Detect_Pilot
 *$E953 LD E,$06        ; Set the pilot pair count in #REGe to #N$06.
-; Timing loop body.
+; Time one pair of edges, and start again if it doesn't look like a pilot
+; pulse.
 @label=Run_Bootstrap_Detect_Pilot_Loop
 *$E955 LD B,$9C        ; Set the timing constant in #REGb to #N$9C.
  $E957 CALL $05E3      ; Call #SKOOLKID$05E3(LD-EDGE-2).
  $E95A JR NC,$E953     ; Jump back to #R$E953 if the carry flag is reset.
- $E95C LD A,$C6        ; {Jump back to #R$E953 if #REGb is at least #N$C6.
- $E95E CP B            ;
+ $E95C LD A,$C6        ; {Jump back to #R$E953 if #REGb is #N$C6 or lower (the pulses
+ $E95E CP B            ; are too short to be a pilot tone).
  $E95F JR NC,$E953     ; }
  $E961 DEC E           ; Decrease the pilot pair count by one.
- $E962 JR NZ,$E955     ; Jump to #R$E955 until the pilot pair count is zero.
- $E964 INC E           ; Increase the pilot pair count by one.
-; Prepare the data-block load into #R$5B01.
+ $E962 JR NZ,$E955     ; Jump back to #R$E955 if the pilot pair count isn't
+                       ; zero.
+ $E964 INC E           ; Reset the Z flag, so that the ROM loader checks the first byte as
+                       ; the flag byte.
+; The pilot tone has been found, so load the payload into #R$5B01. The ROM
+; loader is entered part-way through, after its own pilot tone search.
  $E965 LD A,$FF        ; Set #REGa to #N$FF to indicate this is a data block,
                        ; not a header.
  $E967 SCF             ; Set the carry flag (load, do not verify).
@@ -5039,34 +5062,35 @@ c$E933 LD IX,$0000     ; Clear #REGix.
  $E969 LD DE,$0047     ; Set the block length in #REGde to #N($0047,$04,$04)
                        ; bytes.
  $E96C LD IX,$5B01     ; Point the load destination in #REGix at #R$5B01.
-; Load the data block via #SKOOLKID$0556,$058F(LD-SYNC).
  $E970 CALL $058F      ; Call #SKOOLKID$0556,$058F(LD-SYNC).
 ; Apply the workspace patch and hand control back to BASIC.
 @label=Run_Bootstrap_Apply
  $E973 DI              ; Disable interrupts.
- $E974 LD DE,($5B3F)   ; Fetch the reclaim end address into #REGde from
-                       ; #R$5B3F.
+ $E974 LD DE,($5B3F)   ; Fetch *#R$5B3F into #REGde (never used).
  $E978 JR $E97A        ; Jump to #R$E97A.
-; Set NEWPPC from the loaded workspace.
+; The jump above only goes to the next instruction. Tell BASIC which line
+; to run after this stub returns.
 @label=Run_Bootstrap_Apply_Body
-*$E97A LD HL,($5C53)   ; Fetch #SKOOLKID$5C53(PROG) into #REGhl.
- $E97D EX DE,HL        ; Exchange #REGde and #REGhl.
+*$E97A LD HL,($5C53)   ; Fetch *#SKOOLKID$5C53(PROG) into #REGhl.
+ $E97D EX DE,HL        ; Move the program address into #REGde.
  $E97E LD BC,($5B41)   ; {Write *#R$5B41 to *#SKOOLKID$5C42(NEWPPC).
  $E982 LD ($5C42),BC   ; }
- $E986 LD (IY+$0A),$00 ; Clear #SKOOLKID$5C44(NSPPC).
-; Copy the workspace over #SKOOLKID$5C53(PROG).
+ $E986 LD (IY+$0A),$00 ; Write #N$00 to *#SKOOLKID$5C44(NSPPC).
+; Replace the decoy line with the real opening of line 15, which makes the
+; BASIC program valid again.
  $E98A LD HL,$5B01     ; {Copy #N$3E bytes from #R$5B01 over
  $E98D LD BC,$003E     ; *#SKOOLKID$5C53(PROG).
  $E990 LDIR            ; }
-; Seed #REGhl' and enable interrupts.
+; The ROM needs this value in #REGhl' to return safely to BASIC.
  $E992 EXX             ; Switch to the shadow registers.
  $E993 LD HL,$2758     ; Set #REGhl' to #N$2758.
  $E996 EXX             ; Switch back to the normal registers.
  $E997 EI              ; Enable interrupts.
-; Reclaim this stub via #SKOOLKID$19E5(RECLAIM-1).
+; The stub isn't needed again, so remove everything from #R$E933 up to
+; the BASIC variables.
  $E998 POP DE          ; Restore the reclaim start address into #REGde from the
                        ; stack.
- $E999 LD HL,($5C4B)   ; Fetch #SKOOLKID$5C4B(VARS) into #REGhl (reclaim end).
+ $E999 LD HL,($5C4B)   ; Fetch *#SKOOLKID$5C4B(VARS) into #REGhl (reclaim end).
  $E99C JP $19E5        ; Jump to #SKOOLKID$19E5(RECLAIM-1).
 
 ; Unused
@@ -5083,7 +5107,7 @@ u$E99F DEFB $00,$0D,$3E,$0E,$01,$64,$00,$0D
 ; .
 ;
 ; Numeric variable u (#N$01).
-@label=BasicVariables
+@label=BASIC_Variables
 b$E9A7 DEFB $75,$00,$00,$01,$00,$00
 ; Numeric variable o (#N$00).
  $E9AD DEFB $6F,$00,$00,$00,$00,$00
@@ -5093,7 +5117,7 @@ b$E9A7 DEFB $75,$00,$00,$01,$00,$00
  $E9B9 DEFB $A8,$E3,$00,$00,$00,$00,$00
 ; String variable q$ ("NOBODY").
  $E9C0 DEFB $51,$06,$00                 ; Name and length.
- $E9C3 DEFM "NOBODY"                    ; "NOBODY"
+ $E9C3 DEFM "NOBODY"                    ; "#STR(#PC,$00,$06)".
 ; End marker.
  $E9C9 DEFB $80
 
@@ -5101,16 +5125,16 @@ b$E9A7 DEFB $75,$00,$00,$01,$00,$00
 ;
 ; The current BASIC edit line, from #SKOOLKID$5C59(E_LINE) up to
 ; #SKOOLKID$5C61(WORKSP). Left over from #HTML(<code>LOAD ""</code>).
-@label=EditLine
+@label=Edit_Line
 b$E9CA DEFB $EF,$22,$22,$0D,$80
 
 ; Unused
 ;
-; Free memory above #SKOOLKID$5C65(STKEND). #HTML(<code>WORKSP</code>,
-; <code>STKBOT</code> and <code>STKEND</code> all point here in this
-; snapshot, so the calculator stack is empty.) The non-zero bytes are
-; leftover loader state, not program data; the ROM reuses this space for
-; workspace and BASIC allocations as the game runs.
+; Free memory above #SKOOLKID$5C65(STKEND), with the machine stack at the
+; top. #SKOOLKID$5C61(WORKSP), #SKOOLKID$5C63(STKBOT) and
+; #SKOOLKID$5C65(STKEND) all point here in this snapshot, so the calculator
+; stack is empty. The ROM uses this space for workspace and BASIC allocations
+; as the game runs.
 u$E9CF DEFB $00,$00,$33,$E9,$00,$00,$FF,$8C
  $E9D7 DEFB $FF,$00,$00,$00,$00,$01,$00,$11
  $E9DF DEFB $01,$00,$57,$42,$20,$20,$20,$20
@@ -5405,16 +5429,27 @@ u$E9CF DEFB $00,$00,$33,$E9,$00,$00,$FF,$8C
  $F2E7 DEFB $00,$00,$00,$00,$00,$DB,$02,$4D
  $F2EF DEFB $00,$D7,$32,$21,$03,$70,$00,$00
  $F2F7 DEFB $00,$D4,$E9,$ED,$30,$D4,$E9,$90
- $F2FF DEFB $34,$E6,$05,$CD,$05,$73,$E9,$33
- $F307 DEFB $E9,$2B,$2D,$65,$33,$00,$00,$ED
- $F30F DEFB $10,$0D,$00,$09,$00,$85,$1C,$10
- $F317 DEFB $1C,$52,$1B,$76,$1B,$0C,$4C,$00
- $F31F DEFB $3E
+ $F2FF DEFB $34,$E6,$05,$CD,$05,$73,$E9
+; The machine stack, up to #SKOOLKID$5CB2(RAMTOP).
+ $F306 DEFW $E933
+ $F308 DEFW $2D2B
+ $F30A DEFW $3365
+ $F30C DEFW $0000
+ $F30E DEFW $10ED
+ $F310 DEFW $000D
+ $F312 DEFW $0009
+ $F314 DEFW $1C85
+ $F316 DEFW $1C10
+ $F318 DEFW $1B52
+ $F31A DEFW $1B76
+ $F31C DEFW $4C0C
+ $F31E DEFW $3E00
 
 ; Plot Points
 ;
-; Twenty-eight coordinate pairs read by BASIC line 9870: LET X=62240
-; then PLOT PEEK X,PEEK (X+1) for #N$1C steps.
+; Twenty-eight coordinate pairs for the
+; #LINK(Graphics#prisoner_screen)(prisoner screen), read by BASIC line 9870: LET
+; X=62240 then PLOT PEEK X,PEEK (X+1) for #N$1C steps.
 @label=Plot_Points
 b$F320 DEFB $6D,$82
  $F322 DEFB $6D,$81
@@ -5448,10 +5483,11 @@ b$F320 DEFB $6D,$82
 ; Unused
 u$F358 DEFB $00,$00
 
-; Draw Segments
+; Draw Segments: Top Grade
 ;
 ; Eight PLOT/DRAW segments (#N$04 bytes each: plot X, plot Y, draw
-; X, draw Y) used by BASIC line 9800 via GO SUB 9900 with T=8.
+; X, draw Y) for the #LINK(Graphics#top_grade_screen)(top grade screen), used by
+; BASIC line 9800 via GO SUB 9900 with T=8.
 @label=Draw_Segments_Top_Grade
 b$F35A DEFB $49,$89,$22,$00
  $F35E DEFB $6B,$89,$10,$1C
@@ -5465,10 +5501,11 @@ b$F35A DEFB $49,$89,$22,$00
 ; Unused
 u$F37A DEFB $00
 
-; Draw Segments
+; Draw Segments: Ending
 ;
-; Twenty-nine PLOT/DRAW segments (#N$04 bytes each) used by BASIC
-; line 9870 via GO SUB 9900 with T=29.
+; Twenty-nine PLOT/DRAW segments (#N$04 bytes each) for the
+; #LINK(Graphics#prisoner_screen)(prisoner screen), used by BASIC line 9870 via
+; GO SUB 9900 with T=29.
 @label=Draw_Segments_Ending
 b$F37B DEFB $6B,$60,$00,$14
  $F37F DEFB $6A,$69,$00,$0B
@@ -5503,806 +5540,810 @@ b$F37B DEFB $6B,$60,$00,$14
 ; Unused
 u$F3EF DEFB $00,$00,$00,$00,$00,$00,$F8,$07
 
-; Glyphs #N$01
+; Graphics: Gunfight Street Upper
 ;
 ; Ninety-six glyphs (codes #N$20-#N$7F). BASIC line 5019 sets
-; #SKOOLKID$5C36(CHARS) to #N$F2F7 so character code #N$20 reads from
-; here (gunfight street layer 1).
-@label=Glyphs_1
-b$F3F7 DEFB $00,$00,$00,$00,$00,$00,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F3FF DEFB $01,$01,$01,$01,$01,$01,$01,$01 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F407 DEFB $44,$24,$1C,$04,$06,$05,$04,$04 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F40F DEFB $01,$01,$01,$01,$01,$81,$41,$21 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F417 DEFB $FF,$FF,$7F,$3F,$1F,$0F,$07,$03 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F41F DEFB $3F,$1F,$0F,$07,$07,$03,$01,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F427 DEFB $01,$01,$01,$01,$01,$01,$01,$01 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F42F DEFB $04,$04,$04,$84,$64,$14,$0C,$06 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F437 DEFB $19,$05,$03,$01,$01,$01,$01,$01 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F43F DEFB $01,$01,$01,$01,$C1,$21,$11,$0D ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F447 DEFB $FF,$7F,$3F,$1F,$0F,$07,$03,$01 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F44F DEFB $7F,$3F,$1F,$0F,$0F,$07,$03,$01 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F457 DEFB $00,$00,$00,$00,$00,$00,$01,$03 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F45F DEFB $00,$00,$00,$00,$00,$7E,$FF,$FF ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F467 DEFB $00,$00,$00,$00,$00,$00,$80,$C0 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F46F DEFB $01,$01,$01,$01,$00,$00,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F477 DEFB $05,$04,$04,$04,$C4,$F4,$FC,$FE ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F47F DEFB $81,$61,$11,$0D,$03,$01,$01,$01 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F487 DEFB $03,$01,$01,$01,$01,$81,$41,$31 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F48F DEFB $01,$01,$C1,$21,$11,$0D,$03,$01 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F497 DEFB $01,$01,$01,$01,$01,$01,$01,$01 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F49F DEFB $07,$07,$0F,$0F,$0F,$0F,$0F,$0F ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F4A7 DEFB $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F4AF DEFB $C0,$E0,$E0,$F0,$F0,$F0,$F0,$F0 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F4B7 DEFB $C0,$F0,$FC,$FF,$FF,$FF,$FF,$FF ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F4BF DEFB $00,$00,$00,$00,$C0,$F0,$FC,$FF ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F4C7 DEFB $01,$00,$00,$00,$00,$00,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F4CF DEFB $01,$C1,$F1,$F9,$FF,$FF,$FF,$FF ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F4D7 DEFB $09,$07,$01,$01,$01,$01,$C1,$F1 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F4DF DEFB $01,$01,$81,$41,$31,$09,$07,$01 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F4E7 DEFB $01,$01,$01,$01,$01,$01,$01,$01 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F4EF DEFB $07,$07,$03,$03,$01,$00,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F4F7 DEFB $FF,$FF,$FF,$FF,$FF,$7C,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F4FF DEFB $F0,$E0,$E0,$C0,$00,$00,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F507 DEFB $FF,$FF,$FF,$FF,$FF,$FF,$FF,$3F ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F50F DEFB $C0,$F0,$FC,$FF,$FF,$FF,$FF,$FF ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F517 DEFB $00,$00,$00,$00,$C0,$F0,$FC,$FF ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F51F DEFB $F9,$FF,$FF,$FF,$FF,$FF,$FF,$7F ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F527 DEFB $01,$01,$01,$C1,$F1,$F9,$FF,$FF ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F52F DEFB $01,$01,$01,$01,$01,$01,$01,$01 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F537 DEFB $0F,$01,$00,$00,$00,$00,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F53F DEFB $FF,$FF,$3F,$0F,$01,$00,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F547 DEFB $FF,$FF,$FF,$FF,$FF,$3F,$0F,$01 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F54F DEFB $C0,$F0,$FC,$FF,$FF,$FF,$FF,$FF ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F557 DEFB $00,$00,$00,$00,$C0,$F0,$FC,$FF ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F55F DEFB $01,$01,$01,$01,$01,$01,$01,$01 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F567 DEFB $FF,$FF,$FF,$3F,$1F,$07,$03,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F56F DEFB $00,$00,$00,$00,$C0,$3C,$03,$38 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F577 DEFB $00,$00,$00,$00,$00,$00,$C0,$38 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F57F DEFB $7F,$0F,$01,$00,$00,$00,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F587 DEFB $FF,$FF,$FF,$7F,$0F,$01,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F58F DEFB $FF,$FF,$FF,$FF,$FF,$FF,$7F,$0F ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F597 DEFB $C0,$F0,$FC,$FF,$FF,$FF,$FF,$FF ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F59F DEFB $01,$01,$01,$01,$C1,$F1,$FD,$FF ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F5A7 DEFB $7F,$1F,$0F,$03,$01,$00,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F5AF DEFB $FF,$FF,$FF,$FF,$FF,$7F,$3F,$0F ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F5B7 DEFB $00,$00,$00,$00,$00,$00,$00,$1F ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F5BF DEFB $00,$00,$00,$00,$00,$00,$00,$FF ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F5C7 DEFB $00,$00,$00,$00,$00,$00,$00,$FF ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F5CF DEFB $00,$00,$00,$00,$00,$00,$00,$FF ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F5D7 DEFB $00,$00,$00,$00,$00,$00,$00,$FF ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F5DF DEFB $00,$00,$00,$00,$00,$00,$00,$80 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F5E7 DEFB $00,$00,$00,$00,$00,$00,$03,$1C ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F5EF DEFB $FF,$FF,$FF,$FF,$FE,$F0,$80,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F5F7 DEFB $FF,$FF,$F8,$C0,$00,$00,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F5FF DEFB $FF,$80,$80,$80,$80,$80,$80,$80 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F607 DEFB $10,$10,$11,$12,$D2,$32,$12,$12 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F60F DEFB $07,$40,$10,$09,$09,$09,$08,$08 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F617 DEFB $80,$78,$07,$80,$78,$24,$24,$24 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F61F DEFB $00,$00,$00,$F0,$0F,$E0,$92,$82 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F627 DEFB $00,$00,$00,$00,$00,$F8,$08,$08 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F62F DEFB $03,$00,$00,$00,$00,$00,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F637 DEFB $FF,$7F,$0F,$03,$00,$00,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F63F DEFB $FF,$FF,$FF,$FF,$7F,$0F,$03,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F647 DEFB $80,$E0,$F8,$FE,$FF,$FF,$FF,$FF ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F64F DEFB $00,$00,$00,$00,$00,$C0,$F0,$FC ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F657 DEFB $03,$01,$00,$00,$00,$00,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F65F DEFB $FF,$FF,$7F,$3F,$0F,$07,$01,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F667 DEFB $00,$01,$03,$07,$1F,$3F,$7F,$FF ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F66F DEFB $10,$10,$10,$10,$10,$10,$10,$10 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F677 DEFB $00,$00,$00,$00,$00,$00,$07,$38 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F67F DEFB $FF,$FF,$FF,$FF,$FC,$E0,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F687 DEFB $FF,$FF,$F0,$80,$00,$00,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F68F DEFB $E0,$00,$00,$00,$00,$00,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F697 DEFB $00,$00,$00,$00,$00,$00,$00,$78 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F69F DEFB $80,$80,$80,$80,$80,$80,$80,$80 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F6A7 DEFB $31,$08,$F0,$0F,$00,$00,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F6AF DEFB $10,$A0,$00,$C0,$3F,$00,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F6B7 DEFB $20,$20,$20,$70,$80,$7F,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F6BF DEFB $82,$E2,$82,$D2,$33,$00,$FC,$03 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F6C7 DEFB $08,$08,$08,$08,$28,$E8,$08,$F8 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F6CF DEFB $8F,$83,$80,$80,$80,$80,$80,$80 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F6D7 DEFB $FE,$FF,$7F,$1F,$03,$00,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F6DF DEFB $00,$80,$E0,$F8,$FC,$7F,$1F,$03 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F6E7 DEFB $00,$00,$00,$00,$00,$00,$C0,$F0 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F6EF DEFB $3F,$1F,$07,$03,$00,$00,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
+; #SKOOLKID$5C36(CHARS) to #R$E9CF(#N$F2F7) so character code #N$20
+; reads from here. This is layer 1 of the
+; #LINK(Graphics#gunfight_sequence)(gunfight street).
+@label=Graphics_GunfightStreet_Upper
+b$F3F7 DEFB $00,$00,$00,$00,$00,$00,$00,$00 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F3FF DEFB $01,$01,$01,$01,$01,$01,$01,$01 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F407 DEFB $44,$24,$1C,$04,$06,$05,$04,$04 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F40F DEFB $01,$01,$01,$01,$01,$81,$41,$21 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F417 DEFB $FF,$FF,$7F,$3F,$1F,$0F,$07,$03 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F41F DEFB $3F,$1F,$0F,$07,$07,$03,$01,$00 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F427 DEFB $01,$01,$01,$01,$01,$01,$01,$01 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F42F DEFB $04,$04,$04,$84,$64,$14,$0C,$06 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F437 DEFB $19,$05,$03,$01,$01,$01,$01,$01 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F43F DEFB $01,$01,$01,$01,$C1,$21,$11,$0D ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F447 DEFB $FF,$7F,$3F,$1F,$0F,$07,$03,$01 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F44F DEFB $7F,$3F,$1F,$0F,$0F,$07,$03,$01 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F457 DEFB $00,$00,$00,$00,$00,$00,$01,$03 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F45F DEFB $00,$00,$00,$00,$00,$7E,$FF,$FF ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F467 DEFB $00,$00,$00,$00,$00,$00,$80,$C0 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F46F DEFB $01,$01,$01,$01,$00,$00,$00,$00 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F477 DEFB $05,$04,$04,$04,$C4,$F4,$FC,$FE ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F47F DEFB $81,$61,$11,$0D,$03,$01,$01,$01 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F487 DEFB $03,$01,$01,$01,$01,$81,$41,$31 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F48F DEFB $01,$01,$C1,$21,$11,$0D,$03,$01 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F497 DEFB $01,$01,$01,$01,$01,$01,$01,$01 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F49F DEFB $07,$07,$0F,$0F,$0F,$0F,$0F,$0F ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F4A7 DEFB $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F4AF DEFB $C0,$E0,$E0,$F0,$F0,$F0,$F0,$F0 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F4B7 DEFB $C0,$F0,$FC,$FF,$FF,$FF,$FF,$FF ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F4BF DEFB $00,$00,$00,$00,$C0,$F0,$FC,$FF ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F4C7 DEFB $01,$00,$00,$00,$00,$00,$00,$00 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F4CF DEFB $01,$C1,$F1,$F9,$FF,$FF,$FF,$FF ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F4D7 DEFB $09,$07,$01,$01,$01,$01,$C1,$F1 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F4DF DEFB $01,$01,$81,$41,$31,$09,$07,$01 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F4E7 DEFB $01,$01,$01,$01,$01,$01,$01,$01 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F4EF DEFB $07,$07,$03,$03,$01,$00,$00,$00 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F4F7 DEFB $FF,$FF,$FF,$FF,$FF,$7C,$00,$00 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F4FF DEFB $F0,$E0,$E0,$C0,$00,$00,$00,$00 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F507 DEFB $FF,$FF,$FF,$FF,$FF,$FF,$FF,$3F ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F50F DEFB $C0,$F0,$FC,$FF,$FF,$FF,$FF,$FF ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F517 DEFB $00,$00,$00,$00,$C0,$F0,$FC,$FF ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F51F DEFB $F9,$FF,$FF,$FF,$FF,$FF,$FF,$7F ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F527 DEFB $01,$01,$01,$C1,$F1,$F9,$FF,$FF ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F52F DEFB $01,$01,$01,$01,$01,$01,$01,$01 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F537 DEFB $0F,$01,$00,$00,$00,$00,$00,$00 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F53F DEFB $FF,$FF,$3F,$0F,$01,$00,$00,$00 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F547 DEFB $FF,$FF,$FF,$FF,$FF,$3F,$0F,$01 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F54F DEFB $C0,$F0,$FC,$FF,$FF,$FF,$FF,$FF ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F557 DEFB $00,$00,$00,$00,$C0,$F0,$FC,$FF ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F55F DEFB $01,$01,$01,$01,$01,$01,$01,$01 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F567 DEFB $FF,$FF,$FF,$3F,$1F,$07,$03,$00 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F56F DEFB $00,$00,$00,$00,$C0,$3C,$03,$38 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F577 DEFB $00,$00,$00,$00,$00,$00,$C0,$38 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F57F DEFB $7F,$0F,$01,$00,$00,$00,$00,$00 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F587 DEFB $FF,$FF,$FF,$7F,$0F,$01,$00,$00 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F58F DEFB $FF,$FF,$FF,$FF,$FF,$FF,$7F,$0F ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F597 DEFB $C0,$F0,$FC,$FF,$FF,$FF,$FF,$FF ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F59F DEFB $01,$01,$01,$01,$C1,$F1,$FD,$FF ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F5A7 DEFB $7F,$1F,$0F,$03,$01,$00,$00,$00 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F5AF DEFB $FF,$FF,$FF,$FF,$FF,$7F,$3F,$0F ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F5B7 DEFB $00,$00,$00,$00,$00,$00,$00,$1F ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F5BF DEFB $00,$00,$00,$00,$00,$00,$00,$FF ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F5C7 DEFB $00,$00,$00,$00,$00,$00,$00,$FF ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F5CF DEFB $00,$00,$00,$00,$00,$00,$00,$FF ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F5D7 DEFB $00,$00,$00,$00,$00,$00,$00,$FF ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F5DF DEFB $00,$00,$00,$00,$00,$00,$00,$80 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F5E7 DEFB $00,$00,$00,$00,$00,$00,$03,$1C ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F5EF DEFB $FF,$FF,$FF,$FF,$FE,$F0,$80,$00 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F5F7 DEFB $FF,$FF,$F8,$C0,$00,$00,$00,$00 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F5FF DEFB $FF,$80,$80,$80,$80,$80,$80,$80 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F607 DEFB $10,$10,$11,$12,$D2,$32,$12,$12 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F60F DEFB $07,$40,$10,$09,$09,$09,$08,$08 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F617 DEFB $80,$78,$07,$80,$78,$24,$24,$24 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F61F DEFB $00,$00,$00,$F0,$0F,$E0,$92,$82 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F627 DEFB $00,$00,$00,$00,$00,$F8,$08,$08 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F62F DEFB $03,$00,$00,$00,$00,$00,$00,$00 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F637 DEFB $FF,$7F,$0F,$03,$00,$00,$00,$00 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F63F DEFB $FF,$FF,$FF,$FF,$7F,$0F,$03,$00 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F647 DEFB $80,$E0,$F8,$FE,$FF,$FF,$FF,$FF ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F64F DEFB $00,$00,$00,$00,$00,$C0,$F0,$FC ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F657 DEFB $03,$01,$00,$00,$00,$00,$00,$00 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F65F DEFB $FF,$FF,$7F,$3F,$0F,$07,$01,$00 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F667 DEFB $00,$01,$03,$07,$1F,$3F,$7F,$FF ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F66F DEFB $10,$10,$10,$10,$10,$10,$10,$10 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F677 DEFB $00,$00,$00,$00,$00,$00,$07,$38 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F67F DEFB $FF,$FF,$FF,$FF,$FC,$E0,$00,$00 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F687 DEFB $FF,$FF,$F0,$80,$00,$00,$00,$00 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F68F DEFB $E0,$00,$00,$00,$00,$00,$00,$00 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F697 DEFB $00,$00,$00,$00,$00,$00,$00,$78 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F69F DEFB $80,$80,$80,$80,$80,$80,$80,$80 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F6A7 DEFB $31,$08,$F0,$0F,$00,$00,$00,$00 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F6AF DEFB $10,$A0,$00,$C0,$3F,$00,$00,$00 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F6B7 DEFB $20,$20,$20,$70,$80,$7F,$00,$00 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F6BF DEFB $82,$E2,$82,$D2,$33,$00,$FC,$03 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F6C7 DEFB $08,$08,$08,$08,$28,$E8,$08,$F8 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F6CF DEFB $8F,$83,$80,$80,$80,$80,$80,$80 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F6D7 DEFB $FE,$FF,$7F,$1F,$03,$00,$00,$00 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F6DF DEFB $00,$80,$E0,$F8,$FC,$7F,$1F,$03 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F6E7 DEFB $00,$00,$00,$00,$00,$00,$C0,$F0 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
+ $F6EF DEFB $3F,$1F,$07,$03,$00,$00,$00,$00 ; #N($20+(#PC-$F3F7)/$08):
+                                            ; #UDG(#PC)
 
-; Glyphs #N$02
+; Graphics: Gunfight Street Middle
 ;
 ; Ninety-six glyphs (codes #N$20-#N$7F). BASIC line 5030 sets
-; #SKOOLKID$5C36(CHARS) to #N$F5F7 so character code #N$20 reads from
-; here (gunfight street layer 2).
-@label=Glyphs_2
-b$F6F7 DEFB $00,$00,$00,$00,$00,$00,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F6FF DEFB $00,$00,$00,$00,$80,$80,$80,$80 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F707 DEFB $80,$86,$9A,$AA,$AA,$AA,$AA,$AA ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F70F DEFB $10,$10,$10,$10,$10,$10,$10,$10 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F717 DEFB $00,$00,$00,$01,$01,$01,$01,$01 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F71F DEFB $01,$0E,$70,$80,$00,$00,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F727 DEFB $C0,$00,$00,$00,$00,$00,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F72F DEFB $00,$00,$00,$00,$07,$04,$05,$04 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F737 DEFB $00,$00,$0F,$F0,$02,$75,$C5,$4F ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F73F DEFB $07,$78,$84,$18,$08,$08,$08,$9C ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F747 DEFB $88,$08,$88,$88,$88,$88,$E8,$08 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F74F DEFB $80,$80,$80,$80,$80,$80,$80,$80 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F757 DEFB $F8,$07,$00,$00,$00,$00,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F75F DEFB $00,$F8,$07,$00,$00,$00,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F767 DEFB $00,$00,$F8,$07,$00,$00,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F76F DEFB $00,$00,$00,$F8,$17,$10,$10,$10 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F777 DEFB $00,$00,$00,$00,$80,$80,$80,$80 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F77F DEFB $FF,$8F,$81,$81,$81,$81,$81,$81 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F787 DEFB $FF,$FF,$3F,$02,$02,$02,$02,$02 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F78F DEFB $FF,$FF,$FF,$FF,$1F,$1F,$1F,$1F ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F797 DEFB $80,$80,$80,$80,$80,$80,$80,$80 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F79F DEFB $FF,$FF,$FF,$FF,$FF,$FF,$9F,$88 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F7A7 DEFB $00,$00,$00,$00,$00,$00,$00,$80 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F7AF DEFB $F8,$F8,$E0,$E0,$E0,$E0,$E0,$E3 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F7B7 DEFB $00,$00,$00,$00,$00,$00,$00,$80 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F7BF DEFB $80,$80,$80,$80,$80,$80,$80,$80 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F7C7 DEFB $00,$00,$03,$0F,$3F,$FF,$FF,$FF ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F7CF DEFB $AA,$AA,$FF,$00,$00,$00,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F7D7 DEFB $10,$10,$F0,$10,$10,$10,$10,$10 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F7DF DEFB $01,$01,$01,$01,$01,$01,$01,$01 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F7E7 DEFB $00,$00,$00,$00,$00,$00,$00,$07 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F7EF DEFB $05,$04,$04,$07,$00,$03,$02,$02 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F7F7 DEFB $48,$80,$7F,$80,$1F,$E0,$40,$40 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F7FF DEFB $80,$3F,$C0,$0F,$F0,$00,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F807 DEFB $F8,$00,$00,$80,$80,$80,$80,$80 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F80F DEFB $80,$80,$80,$80,$80,$80,$80,$80 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F817 DEFB $10,$10,$10,$10,$10,$10,$10,$10 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F81F DEFB $80,$80,$80,$80,$80,$80,$80,$80 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F827 DEFB $81,$81,$F9,$87,$81,$81,$81,$81 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F82F DEFB $02,$02,$02,$FE,$03,$02,$02,$02 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F837 DEFB $1F,$1F,$1F,$1F,$FF,$1F,$1F,$1F ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F83F DEFB $80,$80,$80,$80,$80,$80,$80,$80 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F847 DEFB $88,$88,$88,$F8,$8F,$88,$88,$88 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F84F DEFB $17,$11,$11,$11,$F1,$1F,$11,$11 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F857 DEFB $E3,$E3,$E3,$E3,$E3,$E3,$E3,$E3 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F85F DEFB $F0,$F0,$F0,$F0,$F0,$F0,$F0,$F0 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F867 DEFB $80,$80,$80,$80,$80,$80,$80,$80 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F86F DEFB $00,$00,$20,$20,$A0,$A0,$E8,$28 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F877 DEFB $FF,$FF,$FF,$C1,$C1,$C1,$C1,$C1 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F87F DEFB $FF,$FF,$E0,$8E,$BE,$BE,$BE,$BE ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F887 DEFB $F0,$10,$10,$10,$10,$10,$10,$10 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F88F DEFB $01,$03,$07,$0B,$13,$33,$55,$59 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F897 DEFB $00,$07,$05,$05,$05,$05,$05,$07 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F89F DEFB $FD,$55,$55,$55,$55,$55,$55,$55 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F8A7 DEFB $02,$02,$02,$02,$02,$02,$02,$02 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F8AF DEFB $40,$40,$40,$47,$44,$44,$44,$44 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F8B7 DEFB $00,$00,$3E,$D2,$92,$92,$92,$92 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F8BF DEFB $80,$80,$80,$80,$80,$80,$9F,$95 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F8C7 DEFB $00,$00,$00,$00,$00,$00,$F8,$48 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F8CF DEFB $80,$80,$80,$80,$80,$80,$80,$80 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F8D7 DEFB $00,$00,$FF,$00,$00,$FF,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F8DF DEFB $00,$00,$FF,$01,$01,$F1,$11,$11 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F8E7 DEFB $00,$00,$FF,$00,$00,$1F,$10,$10 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F8EF DEFB $10,$10,$FF,$00,$00,$FC,$04,$04 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F8F7 DEFB $80,$80,$80,$80,$80,$80,$80,$80 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F8FF DEFB $81,$81,$81,$81,$81,$87,$F9,$81 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F907 DEFB $02,$02,$02,$02,$03,$FE,$02,$02 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F90F DEFB $1F,$1F,$1F,$1F,$FF,$1F,$1F,$1F ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F917 DEFB $80,$80,$80,$80,$80,$80,$80,$80 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F91F DEFB $88,$88,$8F,$F8,$88,$88,$88,$8B ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F927 DEFB $11,$1F,$F1,$11,$11,$13,$3F,$FF ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F92F DEFB $E3,$E3,$E3,$E3,$E3,$E3,$E3,$E3 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F937 DEFB $F0,$F0,$F0,$F0,$F0,$F0,$F0,$F0 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F93F DEFB $80,$80,$80,$80,$80,$80,$80,$80 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F947 DEFB $38,$20,$20,$20,$00,$00,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F94F DEFB $C1,$C1,$C1,$C1,$C1,$C1,$C1,$C1 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F957 DEFB $BE,$BE,$BE,$BE,$BE,$BE,$BE,$BE ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F95F DEFB $10,$10,$10,$10,$10,$10,$10,$10 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F967 DEFB $00,$01,$02,$04,$0C,$15,$26,$24 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F96F DEFB $91,$A1,$C1,$C1,$81,$01,$01,$01 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F977 DEFB $FD,$07,$00,$00,$00,$00,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F97F DEFB $02,$02,$02,$02,$02,$02,$02,$02 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F987 DEFB $44,$44,$47,$40,$40,$40,$40,$40 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F98F DEFB $92,$92,$D2,$3E,$00,$00,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F997 DEFB $92,$95,$97,$90,$91,$92,$92,$91 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F99F DEFB $68,$48,$28,$88,$48,$A8,$28,$68 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F9A7 DEFB $80,$80,$80,$80,$80,$80,$80,$80 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F9AF DEFB $11,$11,$11,$11,$11,$11,$11,$11 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F9B7 DEFB $10,$10,$10,$10,$10,$10,$10,$10 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F9BF DEFB $04,$04,$04,$04,$04,$04,$04,$04 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F9C7 DEFB $80,$80,$80,$80,$80,$80,$80,$80 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F9CF DEFB $81,$81,$81,$81,$81,$81,$8F,$FF ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F9D7 DEFB $02,$02,$02,$02,$02,$3F,$FF,$FF ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F9DF DEFB $1F,$1F,$1F,$1F,$FF,$FF,$FF,$FF ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F9E7 DEFB $80,$80,$80,$80,$80,$80,$80,$80 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F9EF DEFB $00,$00,$00,$00,$00,$00,$00,$07 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
+; #SKOOLKID$5C36(CHARS) to #R$F3F7(#N$F5F7) so character code #N$20
+; reads from here. This is layer 2 of the
+; #LINK(Graphics#gunfight_sequence)(gunfight street).
+@label=Graphics_GunfightStreet_Middle
+b$F6F7 DEFB $00,$00,$00,$00,$00,$00,$00,$00 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F6FF DEFB $00,$00,$00,$00,$80,$80,$80,$80 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F707 DEFB $80,$86,$9A,$AA,$AA,$AA,$AA,$AA ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F70F DEFB $10,$10,$10,$10,$10,$10,$10,$10 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F717 DEFB $00,$00,$00,$01,$01,$01,$01,$01 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F71F DEFB $01,$0E,$70,$80,$00,$00,$00,$00 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F727 DEFB $C0,$00,$00,$00,$00,$00,$00,$00 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F72F DEFB $00,$00,$00,$00,$07,$04,$05,$04 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F737 DEFB $00,$00,$0F,$F0,$02,$75,$C5,$4F ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F73F DEFB $07,$78,$84,$18,$08,$08,$08,$9C ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F747 DEFB $88,$08,$88,$88,$88,$88,$E8,$08 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F74F DEFB $80,$80,$80,$80,$80,$80,$80,$80 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F757 DEFB $F8,$07,$00,$00,$00,$00,$00,$00 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F75F DEFB $00,$F8,$07,$00,$00,$00,$00,$00 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F767 DEFB $00,$00,$F8,$07,$00,$00,$00,$00 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F76F DEFB $00,$00,$00,$F8,$17,$10,$10,$10 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F777 DEFB $00,$00,$00,$00,$80,$80,$80,$80 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F77F DEFB $FF,$8F,$81,$81,$81,$81,$81,$81 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F787 DEFB $FF,$FF,$3F,$02,$02,$02,$02,$02 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F78F DEFB $FF,$FF,$FF,$FF,$1F,$1F,$1F,$1F ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F797 DEFB $80,$80,$80,$80,$80,$80,$80,$80 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F79F DEFB $FF,$FF,$FF,$FF,$FF,$FF,$9F,$88 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F7A7 DEFB $00,$00,$00,$00,$00,$00,$00,$80 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F7AF DEFB $F8,$F8,$E0,$E0,$E0,$E0,$E0,$E3 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F7B7 DEFB $00,$00,$00,$00,$00,$00,$00,$80 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F7BF DEFB $80,$80,$80,$80,$80,$80,$80,$80 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F7C7 DEFB $00,$00,$03,$0F,$3F,$FF,$FF,$FF ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F7CF DEFB $AA,$AA,$FF,$00,$00,$00,$00,$00 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F7D7 DEFB $10,$10,$F0,$10,$10,$10,$10,$10 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F7DF DEFB $01,$01,$01,$01,$01,$01,$01,$01 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F7E7 DEFB $00,$00,$00,$00,$00,$00,$00,$07 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F7EF DEFB $05,$04,$04,$07,$00,$03,$02,$02 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F7F7 DEFB $48,$80,$7F,$80,$1F,$E0,$40,$40 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F7FF DEFB $80,$3F,$C0,$0F,$F0,$00,$00,$00 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F807 DEFB $F8,$00,$00,$80,$80,$80,$80,$80 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F80F DEFB $80,$80,$80,$80,$80,$80,$80,$80 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F817 DEFB $10,$10,$10,$10,$10,$10,$10,$10 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F81F DEFB $80,$80,$80,$80,$80,$80,$80,$80 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F827 DEFB $81,$81,$F9,$87,$81,$81,$81,$81 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F82F DEFB $02,$02,$02,$FE,$03,$02,$02,$02 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F837 DEFB $1F,$1F,$1F,$1F,$FF,$1F,$1F,$1F ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F83F DEFB $80,$80,$80,$80,$80,$80,$80,$80 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F847 DEFB $88,$88,$88,$F8,$8F,$88,$88,$88 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F84F DEFB $17,$11,$11,$11,$F1,$1F,$11,$11 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F857 DEFB $E3,$E3,$E3,$E3,$E3,$E3,$E3,$E3 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F85F DEFB $F0,$F0,$F0,$F0,$F0,$F0,$F0,$F0 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F867 DEFB $80,$80,$80,$80,$80,$80,$80,$80 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F86F DEFB $00,$00,$20,$20,$A0,$A0,$E8,$28 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F877 DEFB $FF,$FF,$FF,$C1,$C1,$C1,$C1,$C1 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F87F DEFB $FF,$FF,$E0,$8E,$BE,$BE,$BE,$BE ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F887 DEFB $F0,$10,$10,$10,$10,$10,$10,$10 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F88F DEFB $01,$03,$07,$0B,$13,$33,$55,$59 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F897 DEFB $00,$07,$05,$05,$05,$05,$05,$07 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F89F DEFB $FD,$55,$55,$55,$55,$55,$55,$55 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F8A7 DEFB $02,$02,$02,$02,$02,$02,$02,$02 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F8AF DEFB $40,$40,$40,$47,$44,$44,$44,$44 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F8B7 DEFB $00,$00,$3E,$D2,$92,$92,$92,$92 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F8BF DEFB $80,$80,$80,$80,$80,$80,$9F,$95 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F8C7 DEFB $00,$00,$00,$00,$00,$00,$F8,$48 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F8CF DEFB $80,$80,$80,$80,$80,$80,$80,$80 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F8D7 DEFB $00,$00,$FF,$00,$00,$FF,$00,$00 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F8DF DEFB $00,$00,$FF,$01,$01,$F1,$11,$11 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F8E7 DEFB $00,$00,$FF,$00,$00,$1F,$10,$10 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F8EF DEFB $10,$10,$FF,$00,$00,$FC,$04,$04 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F8F7 DEFB $80,$80,$80,$80,$80,$80,$80,$80 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F8FF DEFB $81,$81,$81,$81,$81,$87,$F9,$81 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F907 DEFB $02,$02,$02,$02,$03,$FE,$02,$02 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F90F DEFB $1F,$1F,$1F,$1F,$FF,$1F,$1F,$1F ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F917 DEFB $80,$80,$80,$80,$80,$80,$80,$80 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F91F DEFB $88,$88,$8F,$F8,$88,$88,$88,$8B ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F927 DEFB $11,$1F,$F1,$11,$11,$13,$3F,$FF ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F92F DEFB $E3,$E3,$E3,$E3,$E3,$E3,$E3,$E3 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F937 DEFB $F0,$F0,$F0,$F0,$F0,$F0,$F0,$F0 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F93F DEFB $80,$80,$80,$80,$80,$80,$80,$80 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F947 DEFB $38,$20,$20,$20,$00,$00,$00,$00 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F94F DEFB $C1,$C1,$C1,$C1,$C1,$C1,$C1,$C1 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F957 DEFB $BE,$BE,$BE,$BE,$BE,$BE,$BE,$BE ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F95F DEFB $10,$10,$10,$10,$10,$10,$10,$10 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F967 DEFB $00,$01,$02,$04,$0C,$15,$26,$24 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F96F DEFB $91,$A1,$C1,$C1,$81,$01,$01,$01 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F977 DEFB $FD,$07,$00,$00,$00,$00,$00,$00 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F97F DEFB $02,$02,$02,$02,$02,$02,$02,$02 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F987 DEFB $44,$44,$47,$40,$40,$40,$40,$40 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F98F DEFB $92,$92,$D2,$3E,$00,$00,$00,$00 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F997 DEFB $92,$95,$97,$90,$91,$92,$92,$91 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F99F DEFB $68,$48,$28,$88,$48,$A8,$28,$68 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F9A7 DEFB $80,$80,$80,$80,$80,$80,$80,$80 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F9AF DEFB $11,$11,$11,$11,$11,$11,$11,$11 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F9B7 DEFB $10,$10,$10,$10,$10,$10,$10,$10 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F9BF DEFB $04,$04,$04,$04,$04,$04,$04,$04 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F9C7 DEFB $80,$80,$80,$80,$80,$80,$80,$80 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F9CF DEFB $81,$81,$81,$81,$81,$81,$8F,$FF ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F9D7 DEFB $02,$02,$02,$02,$02,$3F,$FF,$FF ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F9DF DEFB $1F,$1F,$1F,$1F,$FF,$FF,$FF,$FF ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F9E7 DEFB $80,$80,$80,$80,$80,$80,$80,$80 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
+ $F9EF DEFB $00,$00,$00,$00,$00,$00,$00,$07 ; #N($20+(#PC-$F6F7)/$08):
+                                            ; #UDG(#PC)
 
-; Glyphs #N$03
+; Graphics: Gunfight Street Lower
 ;
 ; Ninety-six glyphs (codes #N$20-#N$7F). BASIC line 5050 sets
-; #SKOOLKID$5C36(CHARS) to #N$F8F7 so character code #N$20 reads from
-; here (gunfight street layer 3).
-@label=Glyphs_3
-b$F9F7 DEFB $00,$00,$00,$00,$00,$00,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $F9FF DEFB $E3,$E3,$E3,$E3,$E7,$FF,$FF,$FF ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FA07 DEFB $F1,$F7,$FF,$FF,$FF,$FF,$FE,$FE ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FA0F DEFB $FF,$FE,$FC,$F4,$E4,$A0,$20,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FA17 DEFB $80,$80,$80,$00,$00,$00,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FA1F DEFB $0F,$07,$05,$04,$00,$00,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FA27 DEFB $FF,$FF,$FF,$FF,$9F,$97,$11,$01 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FA2F DEFB $FE,$FE,$FF,$FF,$FF,$FF,$FF,$7F ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FA37 DEFB $10,$11,$D3,$FE,$FF,$FF,$FF,$FF ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FA3F DEFB $E8,$B0,$60,$E0,$A0,$FF,$FF,$FF ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FA47 DEFB $01,$01,$01,$01,$01,$FF,$FF,$FF ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FA4F DEFB $02,$02,$02,$02,$02,$02,$02,$02 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FA57 DEFB $40,$40,$40,$40,$40,$40,$40,$40 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FA5F DEFB $00,$00,$04,$04,$00,$00,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FA67 DEFB $90,$92,$90,$9F,$80,$80,$80,$80 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FA6F DEFB $C8,$A8,$08,$08,$F8,$00,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FA77 DEFB $80,$80,$80,$80,$80,$80,$80,$80 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FA7F DEFB $00,$00,$00,$00,$00,$00,$00,$07 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FA87 DEFB $11,$11,$11,$11,$11,$11,$11,$F1 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FA8F DEFB $10,$10,$10,$11,$1F,$00,$00,$07 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FA97 DEFB $04,$04,$04,$FC,$00,$03,$3C,$D0 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FA9F DEFB $80,$80,$80,$80,$80,$80,$80,$80 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FAA7 DEFB $80,$80,$80,$80,$80,$83,$9F,$FF ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FAAF DEFB $00,$00,$07,$1F,$FF,$FF,$FF,$FF ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FAB7 DEFB $1F,$FF,$FF,$FF,$FF,$FF,$FF,$FF ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FABF DEFB $FF,$FF,$FF,$FF,$FF,$F3,$E3,$E0 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FAC7 DEFB $F2,$E2,$A0,$20,$00,$00,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FACF DEFB $01,$00,$00,$00,$00,$00,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FAD7 DEFB $04,$04,$00,$00,$00,$00,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FADF DEFB $10,$10,$00,$3F,$3F,$37,$31,$01 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FAE7 DEFB $81,$81,$00,$FF,$FF,$FF,$FF,$FF ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FAEF DEFB $05,$05,$01,$FF,$FF,$FF,$FF,$FF ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FAF7 DEFB $00,$00,$80,$F0,$FE,$FF,$FF,$FF ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FAFF DEFB $00,$00,$00,$00,$00,$C0,$F0,$FE ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FB07 DEFB $02,$02,$02,$02,$02,$02,$02,$02 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FB0F DEFB $40,$40,$40,$40,$40,$40,$40,$40 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FB17 DEFB $80,$80,$80,$80,$80,$80,$80,$80 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FB1F DEFB $80,$80,$80,$80,$80,$80,$80,$80 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FB27 DEFB $F8,$00,$01,$1E,$E0,$00,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FB2F DEFB $01,$0F,$F0,$00,$00,$00,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FB37 DEFB $78,$80,$00,$00,$00,$00,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FB3F DEFB $10,$10,$10,$10,$10,$10,$10,$10 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FB47 DEFB $80,$80,$80,$80,$80,$80,$80,$80 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FB4F DEFB $00,$00,$00,$00,$00,$00,$01,$0F ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FB57 DEFB $00,$00,$00,$03,$0F,$7F,$FF,$FF ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FB5F DEFB $03,$1F,$7F,$FF,$FF,$FF,$FF,$FF ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FB67 DEFB $FF,$FF,$FF,$FF,$FF,$FF,$FD,$F1 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FB6F DEFB $FE,$FC,$F0,$C0,$C0,$C0,$C0,$C0 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FB77 DEFB $E0,$E0,$E0,$00,$00,$00,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FB7F DEFB $01,$01,$01,$00,$00,$00,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FB87 DEFB $BF,$8F,$83,$01,$01,$01,$01,$01 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FB8F DEFB $FF,$FF,$FF,$FF,$BF,$8F,$87,$81 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FB97 DEFB $C2,$FA,$FF,$FF,$FF,$FF,$FF,$FF ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FB9F DEFB $40,$40,$E0,$FE,$FF,$FF,$FF,$FF ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FBA7 DEFB $00,$00,$00,$00,$E0,$FE,$FF,$FF ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FBAF DEFB $80,$80,$80,$80,$80,$80,$80,$C0 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FBB7 DEFB $80,$80,$80,$80,$80,$80,$80,$80 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FBBF DEFB $00,$00,$00,$00,$00,$00,$03,$0F ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FBC7 DEFB $10,$10,$10,$10,$1F,$7F,$FF,$FF ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FBCF DEFB $80,$81,$8F,$BF,$FF,$FF,$FF,$FF ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FBD7 DEFB $7F,$FF,$FF,$FF,$FF,$FF,$FF,$FF ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FBDF DEFB $FF,$FF,$FF,$FF,$FB,$F3,$C3,$03 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FBE7 DEFB $C1,$80,$80,$80,$80,$80,$80,$80 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FBEF DEFB $C0,$00,$00,$00,$00,$00,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FBF7 DEFB $7F,$7F,$67,$61,$60,$60,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FBFF DEFB $FF,$FF,$FF,$FF,$7F,$3F,$1F,$1F ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FC07 DEFB $F8,$FF,$FF,$FF,$FF,$FF,$FF,$FF ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FC0F DEFB $00,$80,$F0,$FE,$FF,$FF,$FF,$FF ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FC17 DEFB $80,$80,$80,$80,$FF,$FF,$FF,$FF ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FC1F DEFB $00,$00,$00,$00,$01,$0F,$3F,$FF ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FC27 DEFB $00,$03,$0F,$7F,$FF,$FF,$FF,$FF ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FC2F DEFB $7F,$FF,$FF,$FF,$FF,$FF,$FF,$FF ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FC37 DEFB $FF,$FF,$FF,$FF,$FE,$FC,$F0,$C0 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FC3F DEFB $FC,$FC,$FC,$BC,$3C,$3C,$3C,$3C ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FC47 DEFB $1C,$1C,$1C,$1C,$1C,$0C,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FC4F DEFB $FF,$3F,$0F,$03,$01,$01,$01,$01 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FC57 DEFB $FF,$FF,$FF,$FF,$FF,$FF,$FF,$F7 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FC5F DEFB $FF,$FF,$FF,$FF,$FF,$FF,$FE,$FC ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FC67 DEFB $FF,$FF,$FF,$FF,$FF,$BF,$3F,$3F ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FC6F DEFB $80,$00,$00,$00,$00,$00,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FC77 DEFB $38,$00,$00,$00,$00,$00,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FC7F DEFB $01,$01,$01,$01,$01,$00,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FC87 DEFB $F1,$F0,$F0,$F0,$F0,$F0,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FC8F DEFB $FF,$7F,$1F,$1F,$1F,$1F,$1F,$1F ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FC97 DEFB $FF,$FF,$FF,$00,$00,$00,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FC9F DEFB $FF,$FF,$FF,$7C,$7C,$7C,$7C,$7C ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FCA7 DEFB $FF,$FF,$FF,$03,$03,$03,$03,$03 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FCAF DEFB $FF,$FF,$FF,$FE,$FC,$F0,$C0,$C0 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FCB7 DEFB $F0,$C0,$80,$00,$00,$00,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FCBF DEFB $3F,$3F,$3E,$3C,$00,$00,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FCC7 DEFB $1F,$1F,$1F,$1F,$0F,$00,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FCCF DEFB $7C,$7C,$7C,$7C,$3C,$00,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FCD7 DEFB $03,$03,$03,$03,$01,$00,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FCDF DEFB $FF,$FF,$FF,$FF,$FF,$FE,$FC,$F0 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FCE7 DEFB $FF,$FF,$FF,$CF,$8F,$0F,$0F,$0F ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
- $FCEF DEFB $C0,$C0,$C0,$C0,$C0,$C0,$C0,$C0 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
+; #SKOOLKID$5C36(CHARS) to #R$F6F7(#N$F8F7) so character code #N$20
+; reads from here. This is layer 3 of the
+; #LINK(Graphics#gunfight_sequence)(gunfight street).
+@label=Graphics_GunfightStreet_Lower
+b$F9F7 DEFB $00,$00,$00,$00,$00,$00,$00,$00 ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $F9FF DEFB $E3,$E3,$E3,$E3,$E7,$FF,$FF,$FF ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FA07 DEFB $F1,$F7,$FF,$FF,$FF,$FF,$FE,$FE ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FA0F DEFB $FF,$FE,$FC,$F4,$E4,$A0,$20,$00 ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FA17 DEFB $80,$80,$80,$00,$00,$00,$00,$00 ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FA1F DEFB $0F,$07,$05,$04,$00,$00,$00,$00 ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FA27 DEFB $FF,$FF,$FF,$FF,$9F,$97,$11,$01 ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FA2F DEFB $FE,$FE,$FF,$FF,$FF,$FF,$FF,$7F ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FA37 DEFB $10,$11,$D3,$FE,$FF,$FF,$FF,$FF ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FA3F DEFB $E8,$B0,$60,$E0,$A0,$FF,$FF,$FF ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FA47 DEFB $01,$01,$01,$01,$01,$FF,$FF,$FF ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FA4F DEFB $02,$02,$02,$02,$02,$02,$02,$02 ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FA57 DEFB $40,$40,$40,$40,$40,$40,$40,$40 ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FA5F DEFB $00,$00,$04,$04,$00,$00,$00,$00 ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FA67 DEFB $90,$92,$90,$9F,$80,$80,$80,$80 ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FA6F DEFB $C8,$A8,$08,$08,$F8,$00,$00,$00 ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FA77 DEFB $80,$80,$80,$80,$80,$80,$80,$80 ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FA7F DEFB $00,$00,$00,$00,$00,$00,$00,$07 ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FA87 DEFB $11,$11,$11,$11,$11,$11,$11,$F1 ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FA8F DEFB $10,$10,$10,$11,$1F,$00,$00,$07 ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FA97 DEFB $04,$04,$04,$FC,$00,$03,$3C,$D0 ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FA9F DEFB $80,$80,$80,$80,$80,$80,$80,$80 ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FAA7 DEFB $80,$80,$80,$80,$80,$83,$9F,$FF ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FAAF DEFB $00,$00,$07,$1F,$FF,$FF,$FF,$FF ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FAB7 DEFB $1F,$FF,$FF,$FF,$FF,$FF,$FF,$FF ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FABF DEFB $FF,$FF,$FF,$FF,$FF,$F3,$E3,$E0 ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FAC7 DEFB $F2,$E2,$A0,$20,$00,$00,$00,$00 ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FACF DEFB $01,$00,$00,$00,$00,$00,$00,$00 ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FAD7 DEFB $04,$04,$00,$00,$00,$00,$00,$00 ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FADF DEFB $10,$10,$00,$3F,$3F,$37,$31,$01 ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FAE7 DEFB $81,$81,$00,$FF,$FF,$FF,$FF,$FF ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FAEF DEFB $05,$05,$01,$FF,$FF,$FF,$FF,$FF ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FAF7 DEFB $00,$00,$80,$F0,$FE,$FF,$FF,$FF ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FAFF DEFB $00,$00,$00,$00,$00,$C0,$F0,$FE ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FB07 DEFB $02,$02,$02,$02,$02,$02,$02,$02 ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FB0F DEFB $40,$40,$40,$40,$40,$40,$40,$40 ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FB17 DEFB $80,$80,$80,$80,$80,$80,$80,$80 ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FB1F DEFB $80,$80,$80,$80,$80,$80,$80,$80 ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FB27 DEFB $F8,$00,$01,$1E,$E0,$00,$00,$00 ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FB2F DEFB $01,$0F,$F0,$00,$00,$00,$00,$00 ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FB37 DEFB $78,$80,$00,$00,$00,$00,$00,$00 ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FB3F DEFB $10,$10,$10,$10,$10,$10,$10,$10 ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FB47 DEFB $80,$80,$80,$80,$80,$80,$80,$80 ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FB4F DEFB $00,$00,$00,$00,$00,$00,$01,$0F ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FB57 DEFB $00,$00,$00,$03,$0F,$7F,$FF,$FF ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FB5F DEFB $03,$1F,$7F,$FF,$FF,$FF,$FF,$FF ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FB67 DEFB $FF,$FF,$FF,$FF,$FF,$FF,$FD,$F1 ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FB6F DEFB $FE,$FC,$F0,$C0,$C0,$C0,$C0,$C0 ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FB77 DEFB $E0,$E0,$E0,$00,$00,$00,$00,$00 ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FB7F DEFB $01,$01,$01,$00,$00,$00,$00,$00 ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FB87 DEFB $BF,$8F,$83,$01,$01,$01,$01,$01 ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FB8F DEFB $FF,$FF,$FF,$FF,$BF,$8F,$87,$81 ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FB97 DEFB $C2,$FA,$FF,$FF,$FF,$FF,$FF,$FF ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FB9F DEFB $40,$40,$E0,$FE,$FF,$FF,$FF,$FF ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FBA7 DEFB $00,$00,$00,$00,$E0,$FE,$FF,$FF ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FBAF DEFB $80,$80,$80,$80,$80,$80,$80,$C0 ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FBB7 DEFB $80,$80,$80,$80,$80,$80,$80,$80 ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FBBF DEFB $00,$00,$00,$00,$00,$00,$03,$0F ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FBC7 DEFB $10,$10,$10,$10,$1F,$7F,$FF,$FF ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FBCF DEFB $80,$81,$8F,$BF,$FF,$FF,$FF,$FF ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FBD7 DEFB $7F,$FF,$FF,$FF,$FF,$FF,$FF,$FF ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FBDF DEFB $FF,$FF,$FF,$FF,$FB,$F3,$C3,$03 ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FBE7 DEFB $C1,$80,$80,$80,$80,$80,$80,$80 ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FBEF DEFB $C0,$00,$00,$00,$00,$00,$00,$00 ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FBF7 DEFB $7F,$7F,$67,$61,$60,$60,$00,$00 ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FBFF DEFB $FF,$FF,$FF,$FF,$7F,$3F,$1F,$1F ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FC07 DEFB $F8,$FF,$FF,$FF,$FF,$FF,$FF,$FF ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FC0F DEFB $00,$80,$F0,$FE,$FF,$FF,$FF,$FF ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FC17 DEFB $80,$80,$80,$80,$FF,$FF,$FF,$FF ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FC1F DEFB $00,$00,$00,$00,$01,$0F,$3F,$FF ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FC27 DEFB $00,$03,$0F,$7F,$FF,$FF,$FF,$FF ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FC2F DEFB $7F,$FF,$FF,$FF,$FF,$FF,$FF,$FF ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FC37 DEFB $FF,$FF,$FF,$FF,$FE,$FC,$F0,$C0 ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FC3F DEFB $FC,$FC,$FC,$BC,$3C,$3C,$3C,$3C ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FC47 DEFB $1C,$1C,$1C,$1C,$1C,$0C,$00,$00 ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FC4F DEFB $FF,$3F,$0F,$03,$01,$01,$01,$01 ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FC57 DEFB $FF,$FF,$FF,$FF,$FF,$FF,$FF,$F7 ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FC5F DEFB $FF,$FF,$FF,$FF,$FF,$FF,$FE,$FC ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FC67 DEFB $FF,$FF,$FF,$FF,$FF,$BF,$3F,$3F ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FC6F DEFB $80,$00,$00,$00,$00,$00,$00,$00 ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FC77 DEFB $38,$00,$00,$00,$00,$00,$00,$00 ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FC7F DEFB $01,$01,$01,$01,$01,$00,$00,$00 ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FC87 DEFB $F1,$F0,$F0,$F0,$F0,$F0,$00,$00 ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FC8F DEFB $FF,$7F,$1F,$1F,$1F,$1F,$1F,$1F ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FC97 DEFB $FF,$FF,$FF,$00,$00,$00,$00,$00 ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FC9F DEFB $FF,$FF,$FF,$7C,$7C,$7C,$7C,$7C ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FCA7 DEFB $FF,$FF,$FF,$03,$03,$03,$03,$03 ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FCAF DEFB $FF,$FF,$FF,$FE,$FC,$F0,$C0,$C0 ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FCB7 DEFB $F0,$C0,$80,$00,$00,$00,$00,$00 ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FCBF DEFB $3F,$3F,$3E,$3C,$00,$00,$00,$00 ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FCC7 DEFB $1F,$1F,$1F,$1F,$0F,$00,$00,$00 ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FCCF DEFB $7C,$7C,$7C,$7C,$3C,$00,$00,$00 ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FCD7 DEFB $03,$03,$03,$03,$01,$00,$00,$00 ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FCDF DEFB $FF,$FF,$FF,$FF,$FF,$FE,$FC,$F0 ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FCE7 DEFB $FF,$FF,$FF,$CF,$8F,$0F,$0F,$0F ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
+ $FCEF DEFB $C0,$C0,$C0,$C0,$C0,$C0,$C0,$C0 ; #N($20+(#PC-$F9F7)/$08):
+                                            ; #UDG(#PC)
 
 ; Unused
 u$FCF7 DEFB $00,$00,$00,$00,$00,$00,$00
 
-; Glyphs #N$04
+; Font
 ;
 ; Ninety-six glyphs (codes #N$20-#N$7F). BASIC line 5070 sets
-; #SKOOLKID$5C36(CHARS) to #N$FBFE so character code #N$20 reads from
-; here. Also used as the game font (map symbols, poker text, &amp;c.).
-; Occupies the top of RAM, overlapping the Spectrum's default UDG
-; area.
-@label=Glyphs_4
-b$FCFE DEFB $00,$00,$00,$00,$00,$00,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FD06 DEFB $00,$10,$10,$10,$10,$00,$10,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FD0E DEFB $00,$24,$24,$00,$00,$00,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FD16 DEFB $38,$38,$D6,$FE,$D6,$10,$10,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FD1E DEFB $00,$08,$3E,$28,$3E,$0A,$3E,$08 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FD26 DEFB $10,$38,$7C,$FE,$FE,$FE,$54,$10 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FD2E DEFB $6C,$FE,$FE,$FE,$7C,$38,$10,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FD36 DEFB $00,$08,$10,$00,$00,$00,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FD3E DEFB $00,$08,$10,$20,$20,$20,$10,$08 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FD46 DEFB $00,$10,$08,$04,$04,$04,$08,$10 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FD4E DEFB $00,$00,$14,$08,$3E,$08,$14,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FD56 DEFB $00,$00,$08,$08,$3E,$08,$08,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FD5E DEFB $00,$00,$00,$00,$00,$08,$08,$10 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FD66 DEFB $00,$00,$00,$00,$3E,$00,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FD6E DEFB $00,$00,$00,$00,$00,$18,$18,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FD76 DEFB $00,$00,$02,$04,$08,$10,$20,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FD7E DEFB $00,$38,$44,$82,$82,$82,$44,$38 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FD86 DEFB $00,$10,$30,$50,$10,$10,$10,$38 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FD8E DEFB $00,$3C,$42,$42,$0C,$30,$42,$7E ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FD96 DEFB $00,$3C,$42,$02,$1C,$02,$42,$3C ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FD9E DEFB $00,$08,$18,$28,$48,$FE,$08,$1C ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FDA6 DEFB $00,$7C,$40,$78,$04,$04,$44,$38 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FDAE DEFB $00,$38,$44,$40,$78,$44,$44,$38 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FDB6 DEFB $00,$FE,$84,$08,$10,$20,$20,$20 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FDBE DEFB $00,$38,$44,$44,$38,$44,$44,$38 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FDC6 DEFB $00,$38,$44,$44,$3C,$04,$44,$38 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FDCE DEFB $00,$00,$00,$10,$00,$00,$10,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FDD6 DEFB $00,$00,$10,$00,$00,$10,$10,$20 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FDDE DEFB $00,$00,$04,$08,$10,$08,$04,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FDE6 DEFB $00,$00,$00,$3E,$00,$3E,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FDEE DEFB $00,$00,$10,$08,$04,$08,$10,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FDF6 DEFB $00,$38,$44,$04,$38,$20,$00,$20 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FDFE DEFB $10,$38,$7C,$FE,$7C,$38,$10,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FE06 DEFB $00,$38,$44,$44,$7C,$44,$44,$EE ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FE0E DEFB $00,$F8,$44,$44,$7C,$42,$42,$FC ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FE16 DEFB $00,$3A,$46,$86,$80,$80,$42,$3C ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FE1E DEFB $00,$F8,$44,$42,$42,$42,$44,$F8 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FE26 DEFB $00,$FE,$42,$42,$78,$42,$42,$FE ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FE2E DEFB $00,$FE,$42,$42,$78,$40,$40,$E0 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FE36 DEFB $00,$3A,$46,$82,$80,$8E,$44,$3C ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FE3E DEFB $00,$EE,$44,$44,$7C,$44,$44,$EE ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FE46 DEFB $00,$38,$10,$10,$10,$10,$10,$38 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FE4E DEFB $00,$0E,$04,$04,$04,$04,$24,$18 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FE56 DEFB $00,$EE,$44,$48,$70,$48,$44,$EE ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FE5E DEFB $00,$E0,$40,$40,$40,$42,$42,$FE ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FE66 DEFB $00,$C6,$6C,$54,$54,$44,$44,$EE ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FE6E DEFB $00,$CE,$64,$54,$54,$54,$4C,$E4 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FE76 DEFB $00,$38,$44,$82,$82,$82,$44,$38 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FE7E DEFB $00,$FC,$42,$42,$7C,$40,$40,$E0 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FE86 DEFB $00,$30,$48,$84,$84,$94,$48,$36 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FE8E DEFB $00,$F8,$44,$44,$78,$48,$44,$E6 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FE96 DEFB $00,$7A,$86,$82,$7C,$82,$C2,$BC ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FE9E DEFB $00,$FE,$92,$92,$10,$10,$10,$38 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FEA6 DEFB $00,$EE,$44,$44,$44,$44,$4C,$34 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FEAE DEFB $00,$EE,$44,$44,$44,$28,$28,$10 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FEB6 DEFB $00,$EE,$44,$44,$54,$54,$6C,$44 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FEBE DEFB $00,$EE,$44,$28,$10,$28,$44,$EE ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FEC6 DEFB $00,$EE,$44,$28,$10,$10,$10,$38 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FECE DEFB $00,$FE,$84,$88,$10,$22,$42,$FE ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FED6 DEFB $C0,$80,$00,$00,$00,$00,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FEDE DEFB $20,$C0,$80,$00,$00,$80,$E0,$C0 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FEE6 DEFB $0F,$0F,$0F,$0F,$00,$00,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FEEE DEFB $10,$38,$7C,$FE,$38,$38,$38,$38 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FEF6 DEFB $10,$14,$14,$5C,$50,$70,$10,$10 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FEFE DEFB $FF,$FF,$FE,$FC,$F0,$C0,$80,$80 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FF06 DEFB $00,$00,$00,$02,$01,$00,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FF0E DEFB $28,$38,$7C,$7C,$FF,$6C,$54,$44 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FF16 DEFB $00,$00,$00,$80,$00,$00,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FF1E DEFB $0F,$13,$13,$27,$2B,$4B,$53,$93 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FF26 DEFB $EF,$D7,$C7,$C7,$C7,$C7,$C7,$C7 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FF2E DEFB $E0,$90,$90,$C8,$A8,$A4,$94,$92 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FF36 DEFB $A3,$A3,$A3,$E1,$41,$43,$2F,$07 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FF3E DEFB $C7,$C7,$83,$FF,$FF,$FF,$FF,$FF ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FF46 DEFB $8A,$8A,$8A,$0E,$04,$84,$E8,$C0 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FF4E DEFB $07,$07,$0F,$0F,$0F,$0F,$1F,$1E ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FF56 DEFB $EF,$C7,$83,$83,$83,$83,$01,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FF5E DEFB $C0,$C0,$E0,$E0,$E0,$E0,$F0,$F0 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FF66 DEFB $1E,$1E,$1E,$1E,$1C,$38,$70,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FF6E DEFB $F0,$F0,$F0,$F0,$70,$38,$1C,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FF76 DEFB $0F,$13,$13,$27,$27,$2F,$4B,$4B ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FF7E DEFB $E0,$90,$90,$C8,$C8,$E8,$A4,$A4 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FF86 DEFB $93,$93,$53,$51,$29,$3B,$1F,$1F ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FF8E DEFB $92,$92,$94,$34,$28,$B8,$F0,$F0 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FF96 DEFB $0F,$13,$13,$27,$27,$27,$27,$37 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FF9E DEFB $E0,$90,$90,$C8,$C8,$C8,$C8,$D8 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FFA6 DEFB $2B,$33,$03,$01,$01,$03,$03,$03 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FFAE DEFB $A8,$98,$80,$00,$00,$80,$80,$80 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FFB6 DEFB $07,$0B,$13,$27,$27,$4B,$27,$13 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FFBE DEFB $C0,$A0,$90,$C8,$C8,$A4,$C8,$90 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FFC6 DEFB $08,$07,$03,$01,$01,$03,$0F,$07 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FFCE DEFB $6C,$EF,$83,$FF,$FF,$FF,$FF,$FF ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FFD6 DEFB $C0,$C0,$80,$00,$00,$00,$00,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FFDE DEFB $00,$08,$08,$08,$08,$08,$08,$00 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FFE6 DEFB $80,$80,$80,$80,$80,$80,$80,$80 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FFEE DEFB $FF,$A5,$DB,$BD,$BD,$DB,$A5,$FF ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
- $FFF6 DEFB $3C,$42,$99,$A1,$42,$42,$42,$42 ; #UDGTABLE(default,centre,centre)
-                                            ; { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
+; #SKOOLKID$5C36(CHARS) to #R$F9F7(#N$FBFE) so character code #N$20
+; reads from here. This is the main game font, and it also holds the map
+; symbols, the playing card suits and the gunfight cowboy (the lower-case
+; letters, printed by lines 5120, 5200, 5250 and 5300). Occupies the top of
+; RAM, overlapping the Spectrum's default UDG area.
+@label=Font
+b$FCFE DEFB $00,$00,$00,$00,$00,$00,$00,$00 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FD06 DEFB $00,$10,$10,$10,$10,$00,$10,$00 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FD0E DEFB $00,$24,$24,$00,$00,$00,$00,$00 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FD16 DEFB $38,$38,$D6,$FE,$D6,$10,$10,$00 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FD1E DEFB $00,$08,$3E,$28,$3E,$0A,$3E,$08 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FD26 DEFB $10,$38,$7C,$FE,$FE,$FE,$54,$10 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FD2E DEFB $6C,$FE,$FE,$FE,$7C,$38,$10,$00 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FD36 DEFB $00,$08,$10,$00,$00,$00,$00,$00 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FD3E DEFB $00,$08,$10,$20,$20,$20,$10,$08 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FD46 DEFB $00,$10,$08,$04,$04,$04,$08,$10 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FD4E DEFB $00,$00,$14,$08,$3E,$08,$14,$00 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FD56 DEFB $00,$00,$08,$08,$3E,$08,$08,$00 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FD5E DEFB $00,$00,$00,$00,$00,$08,$08,$10 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FD66 DEFB $00,$00,$00,$00,$3E,$00,$00,$00 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FD6E DEFB $00,$00,$00,$00,$00,$18,$18,$00 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FD76 DEFB $00,$00,$02,$04,$08,$10,$20,$00 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FD7E DEFB $00,$38,$44,$82,$82,$82,$44,$38 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FD86 DEFB $00,$10,$30,$50,$10,$10,$10,$38 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FD8E DEFB $00,$3C,$42,$42,$0C,$30,$42,$7E ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FD96 DEFB $00,$3C,$42,$02,$1C,$02,$42,$3C ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FD9E DEFB $00,$08,$18,$28,$48,$FE,$08,$1C ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FDA6 DEFB $00,$7C,$40,$78,$04,$04,$44,$38 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FDAE DEFB $00,$38,$44,$40,$78,$44,$44,$38 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FDB6 DEFB $00,$FE,$84,$08,$10,$20,$20,$20 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FDBE DEFB $00,$38,$44,$44,$38,$44,$44,$38 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FDC6 DEFB $00,$38,$44,$44,$3C,$04,$44,$38 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FDCE DEFB $00,$00,$00,$10,$00,$00,$10,$00 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FDD6 DEFB $00,$00,$10,$00,$00,$10,$10,$20 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FDDE DEFB $00,$00,$04,$08,$10,$08,$04,$00 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FDE6 DEFB $00,$00,$00,$3E,$00,$3E,$00,$00 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FDEE DEFB $00,$00,$10,$08,$04,$08,$10,$00 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FDF6 DEFB $00,$38,$44,$04,$38,$20,$00,$20 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FDFE DEFB $10,$38,$7C,$FE,$7C,$38,$10,$00 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FE06 DEFB $00,$38,$44,$44,$7C,$44,$44,$EE ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FE0E DEFB $00,$F8,$44,$44,$7C,$42,$42,$FC ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FE16 DEFB $00,$3A,$46,$86,$80,$80,$42,$3C ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FE1E DEFB $00,$F8,$44,$42,$42,$42,$44,$F8 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FE26 DEFB $00,$FE,$42,$42,$78,$42,$42,$FE ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FE2E DEFB $00,$FE,$42,$42,$78,$40,$40,$E0 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FE36 DEFB $00,$3A,$46,$82,$80,$8E,$44,$3C ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FE3E DEFB $00,$EE,$44,$44,$7C,$44,$44,$EE ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FE46 DEFB $00,$38,$10,$10,$10,$10,$10,$38 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FE4E DEFB $00,$0E,$04,$04,$04,$04,$24,$18 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FE56 DEFB $00,$EE,$44,$48,$70,$48,$44,$EE ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FE5E DEFB $00,$E0,$40,$40,$40,$42,$42,$FE ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FE66 DEFB $00,$C6,$6C,$54,$54,$44,$44,$EE ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FE6E DEFB $00,$CE,$64,$54,$54,$54,$4C,$E4 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FE76 DEFB $00,$38,$44,$82,$82,$82,$44,$38 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FE7E DEFB $00,$FC,$42,$42,$7C,$40,$40,$E0 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FE86 DEFB $00,$30,$48,$84,$84,$94,$48,$36 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FE8E DEFB $00,$F8,$44,$44,$78,$48,$44,$E6 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FE96 DEFB $00,$7A,$86,$82,$7C,$82,$C2,$BC ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FE9E DEFB $00,$FE,$92,$92,$10,$10,$10,$38 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FEA6 DEFB $00,$EE,$44,$44,$44,$44,$4C,$34 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FEAE DEFB $00,$EE,$44,$44,$44,$28,$28,$10 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FEB6 DEFB $00,$EE,$44,$44,$54,$54,$6C,$44 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FEBE DEFB $00,$EE,$44,$28,$10,$28,$44,$EE ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FEC6 DEFB $00,$EE,$44,$28,$10,$10,$10,$38 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FECE DEFB $00,$FE,$84,$88,$10,$22,$42,$FE ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FED6 DEFB $C0,$80,$00,$00,$00,$00,$00,$00 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FEDE DEFB $20,$C0,$80,$00,$00,$80,$E0,$C0 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FEE6 DEFB $0F,$0F,$0F,$0F,$00,$00,$00,$00 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FEEE DEFB $10,$38,$7C,$FE,$38,$38,$38,$38 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FEF6 DEFB $10,$14,$14,$5C,$50,$70,$10,$10 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FEFE DEFB $FF,$FF,$FE,$FC,$F0,$C0,$80,$80 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FF06 DEFB $00,$00,$00,$02,$01,$00,$00,$00 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FF0E DEFB $28,$38,$7C,$7C,$FF,$6C,$54,$44 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FF16 DEFB $00,$00,$00,$80,$00,$00,$00,$00 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FF1E DEFB $0F,$13,$13,$27,$2B,$4B,$53,$93 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FF26 DEFB $EF,$D7,$C7,$C7,$C7,$C7,$C7,$C7 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FF2E DEFB $E0,$90,$90,$C8,$A8,$A4,$94,$92 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FF36 DEFB $A3,$A3,$A3,$E1,$41,$43,$2F,$07 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FF3E DEFB $C7,$C7,$83,$FF,$FF,$FF,$FF,$FF ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FF46 DEFB $8A,$8A,$8A,$0E,$04,$84,$E8,$C0 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FF4E DEFB $07,$07,$0F,$0F,$0F,$0F,$1F,$1E ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FF56 DEFB $EF,$C7,$83,$83,$83,$83,$01,$00 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FF5E DEFB $C0,$C0,$E0,$E0,$E0,$E0,$F0,$F0 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FF66 DEFB $1E,$1E,$1E,$1E,$1C,$38,$70,$00 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FF6E DEFB $F0,$F0,$F0,$F0,$70,$38,$1C,$00 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FF76 DEFB $0F,$13,$13,$27,$27,$2F,$4B,$4B ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FF7E DEFB $E0,$90,$90,$C8,$C8,$E8,$A4,$A4 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FF86 DEFB $93,$93,$53,$51,$29,$3B,$1F,$1F ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FF8E DEFB $92,$92,$94,$34,$28,$B8,$F0,$F0 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FF96 DEFB $0F,$13,$13,$27,$27,$27,$27,$37 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FF9E DEFB $E0,$90,$90,$C8,$C8,$C8,$C8,$D8 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FFA6 DEFB $2B,$33,$03,$01,$01,$03,$03,$03 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FFAE DEFB $A8,$98,$80,$00,$00,$80,$80,$80 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FFB6 DEFB $07,$0B,$13,$27,$27,$4B,$27,$13 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FFBE DEFB $C0,$A0,$90,$C8,$C8,$A4,$C8,$90 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FFC6 DEFB $08,$07,$03,$01,$01,$03,$0F,$07 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FFCE DEFB $6C,$EF,$83,$FF,$FF,$FF,$FF,$FF ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FFD6 DEFB $C0,$C0,$80,$00,$00,$00,$00,$00 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FFDE DEFB $00,$08,$08,$08,$08,$08,$08,$00 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FFE6 DEFB $80,$80,$80,$80,$80,$80,$80,$80 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FFEE DEFB $FF,$A5,$DB,$BD,$BD,$DB,$A5,$FF ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
+ $FFF6 DEFB $3C,$42,$99,$A1,$42,$42,$42,$42 ; #N($20+(#PC-$FCFE)/$08):
+                                            ; #UDG(#PC)
 
 ; Unused
 u$FFFE DEFB $3C,$00

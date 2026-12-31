@@ -1,4 +1,6 @@
 # Copyright 2026 Paul Maddern (paul@arcadegeek.co.uk)
-GAME=thewildbunch
-SRCFILES=$(echo thewildbunch.skool {thewildbunch,analytics,bases,basic,changelog,graphics,pokes}.ref)
+GAME=twb
+SRCFILES=$(echo twb.skool {twb,analytics,bases,basic,changelog,facts,graphics,pokes}.ref twb.py COPYING)
+DECCONFIG="-D -a --ini ListRefs=2 -T dark -T wide"
+HEXCONFIG="-H -a --ini ListRefs=2 -T dark -T wide"
 SKOOL2BINOPTS="-i -S 23296"

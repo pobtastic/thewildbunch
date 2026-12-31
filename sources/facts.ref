@@ -1,0 +1,27 @@
+; Copyright 2026 Paul Maddern (paul@arcadegeek.co.uk)
+
+[Fact:hiddenLine:Hidden First Line]
+Line 1 of the BASIC program at #R$5CCB starts with five cursor-lefts, then sets
+both <code>PAPER</code> and <code>INK</code> to <code>7</code>. This makes its
+text the same colour as the background, so <code>LIST</code> doesn't show it.
+
+[Fact:falseNumbers:False Numbers]
+Finding line 1 doesn't help much, as its numbers are false. The text reads:
+
+<code>RANDOMIZE USR ((PEEK 5)+((PEEK 6)*2)-140)</code>
+
+BASIC stores a hidden value after the digits of each number, and only uses the
+hidden one when it runs the program. The real values are 23627, 23628, 256 and
+116, which work out as the address of #R$E933.
+
+[Fact:falseLine:False Line Number]
+The second line of the program, at #R$5D06, claims to be line 65295. This is
+higher than BASIC allows, so <code>LIST</code> stops there and the rest of the
+game stays hidden. It's really line 15, and its opening is missing. The missing
+part is loaded separately to #R$5B01, and #R$E933 puts it back.
+
+[Fact:breakProtection:Break Protection]
+The ROM keeps an address on the machine stack for BASIC to return to when there
+is an error, or when BREAK is pressed. #R$E933 shifts the bits of both halves
+of this address while the game is loading, so it no longer points to the ROM's
+error handler.

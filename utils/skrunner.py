@@ -4,7 +4,7 @@ import sys
 import os
 
 THEWILDBUNCH_HOME = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-THEWILDBUNCH_SKOOL = '{}/sources/thewildbunch.skool'.format(THEWILDBUNCH_HOME)
+TWB_SKOOL = '{}/sources/twb.skool'.format(THEWILDBUNCH_HOME)
 
 SKOOLKIT_HOME = os.environ.get('SKOOLKIT_HOME')
 SKOOLKIT_TOOLS = "{}/tools".format(SKOOLKIT_HOME)
@@ -24,12 +24,12 @@ else:
 sys.stderr.write("Found SkoolKit in {}\n".format(skool2html.PACKAGE_DIR))
 
 def run_skool2asm():
-    skool2asm.main(sys.argv[1:] + [THEWILDBUNCH_SKOOL])
+    skool2asm.main(['-H'] + sys.argv[1:] + [TWB_SKOOL])
 
 def run_skool2html():
     options = "-c Config/InitModule={}:publish -d {}/build/html".format(SKOOLKIT_TOOLS, THEWILDBUNCH_HOME)
     art.tprint("The Wild Bunch")
     hex = '-H --ini ListRefs=2 -c Config/GameDir=thewildbunch --var pub=2'
     dec = '-D --ini ListRefs=2 -c Config/GameDir=thewildbunch/dec --var pub=4'
-    skool2html.main(options.split() + hex.split() + sys.argv[1:] + [THEWILDBUNCH_SKOOL])
-    skool2html.main(options.split() + dec.split() + sys.argv[1:] + [THEWILDBUNCH_SKOOL])
+    skool2html.main(options.split() + hex.split() + sys.argv[1:] + [TWB_SKOOL])
+    skool2html.main(options.split() + dec.split() + sys.argv[1:] + [TWB_SKOOL])

@@ -1,12 +1,16 @@
 ; Copyright Firebird Software Ltd 1984, 2026 ArcadeGeek LTD.
-; NOTE: Disassembly is Work-In-Progress.
-; Label naming is loosely based on Action_ActionName_SubAction e.g. Print_HighScore_Loop.
+; Label naming is loosely based on Action_ActionName_SubAction e.g.
+; Print_HighScore_Loop.
 
-> $4000 @org=$4000
+> $4000 @start
+> $4000 @set-handle-unsupported-macros=1
 > $4000 @expand=#DEF1(#SKOOLKID(addr,anchor=0)(name)#HTML(<a rel="noopener nofollow" href="https://skoolkit.ca/disassemblies/rom/#IF({{mode[base]}}==16)(hex/)asm/#IF({{mode[base]}}==16)(#EVAL({addr},16,4),#EVAL({addr})).html#IF({anchor})(#CHR(35)#IF({{mode[base]}}==16)(#EVAL({anchor},16,4),#EVAL({anchor})))">){name}#HTML(</a>))
+
 b $4000 Loading Screen
+@ $4000 org=$4000
 @ $4000 label=Loading
-D $4000 #UDGTABLE
+D $4000 Shown while the game is loading.
+N $4000 #UDGTABLE
 . { =h The Wild Bunch Loading Screen. }
 . { #SCR$02(loading) }
 . UDGTABLE#
@@ -16,35 +20,42 @@ D $4000 #UDGTABLE
 i $5B00
 
 b $5B01 Bootstrap Workspace
+@ $5B01 org=$5B01
 @ $5B01 label=Bootstrap_Workspace
 D $5B01 Tape payload for #R$E933. The first #N$3E bytes replace the decoy
-. line at #SKOOLKID$5C53(PROG) with the opening of BASIC line #N$15; the
-. two words that follow feed reclaim and #SKOOLKID$5C42(NEWPPC).
+. line at #SKOOLKID$5C53(PROG) with the opening of BASIC line 15.
 N $5B01 BASIC line header (big-endian line number, little-endian length).
-  $5B01,$02 Line number #N$000F (#N$15).
-  $5B03,$02 Length #N$006F (body continues past this copy into PROG).
-N $5B05 Start of line #N$15 body (tokens), copied over PROG:
+  $5B01,$02 Line number 15.
+  $5B03,$02 Length #N($006F,$04,$04) (the rest of the line is already in place
+. after #SKOOLKID$5C53(PROG)).
+N $5B05 Start of the body of line 15 (tokens):
 . #HTML(<code>PAPER R: CLS: PRINT AT 6,9;"HOWDY PARDNER!": PRINT: PRINT
 . TAB 4;"WHAT "</code>).
   $5B05,$3A
-N $5B3F End address for #SKOOLKID$19E5(RECLAIM-1), read at #R$E974.
-@ $5B3F label=Bootstrap_Reclaim_End
+N $5B3F Fetched at #R$E973(#N$E974) but overwritten before anything uses it.
+@ $5B3F label=Bootstrap_Unused_Word
 W $5B3F,$02
-N $5B41 Line number written to #SKOOLKID$5C42(NEWPPC) (#N$270F = 9999).
+N $5B41 Line number written to #SKOOLKID$5C42(NEWPPC) (9999).
 @ $5B41 label=Bootstrap_New_Line
 W $5B41,$02
+N $5B43 The last #N$05 bytes of the payload aren't used.
+  $5B43,$05
 
-i $5B43
+i $5B48
 
 i $5C00
 
 b $5CCB BASIC Program
-@ $5CCB label=BasicProgram
+@ $5CCB org=$5CCB
+@ $5CCB label=BASIC_Program
 D $5CCB The game is mostly Sinclair BASIC. See the recovered listing on the
-. #LINK(Basic)(BASIC listing) page. #HTML(<code>LIST</code> only shows line 1;
-. line 15's header is corrupted on the tape so listing stops. The program
-. still runs. Line 1 does <code>RANDOMIZE USR (VARS-#N$74)</code> digits
-. show #N($8C), hidden float #N$74 entering #R$E933.)
+. #LINK(Basic)(BASIC listing) page. #HTML(<code>LIST</code> shows nothing
+. useful. Line 1 starts with five cursor-lefts, <code>PAPER 7</code> and
+. <code>INK 7</code>, so its text can't be seen, and the false line header at
+. #R$5D06 stops the listing. #R$E933 replaces both when the game starts.)
+N $5CCB #HTML(The numbers in line 1 are false too. The digits are 5, 6, 2 and
+. 140, but the hidden floating-point values which BASIC uses are 23627, 23628,
+. 256 and 116, so <code>RANDOMIZE USR</code> enters #R$E933.)
   $5CCB,$3B Line 1: RANDOMIZE USR ((PEEK 23627)+((PEEK 23628)*256)-116).
 N $5D06 Corrupted line 15 (LIST protection).
   $5D06,$38 #HTML(<code>LIST</code> stops here: the line-number high byte is
@@ -83,8 +94,8 @@ N $5D06 Corrupted line 15 (LIST protection).
   $612D,$88 Line 310: BORDER U: PAPER R: CLS : LET S$="                         
 .   ": FOR N=U TO 30: PRINT AT U,N;"~";AT 11,N;"~": NEXT N: FOR N=R TO 10: PRINT
 . AT N,U;"~"; PAPER 6;S$; PAPER R;"~": NEXT N.
-  $61B5,$C7 Line 315: PRINT PAPER 6;AT 7,6;"_";AT 2,9;"4";AT 5,3;"5   _";AT
-. 6,9;"_   3";TAB 21;"1";AT 9,10;"2";AT 3,27;"N";AT 4,27;"↑".
+  $61B5,$C7 Line 315: PRINT PAPER 6;AT 7,6;"_";AT 2,9;"4▘";AT 5,3;"5▜   _";AT
+. 6,9;"_   ▝3";TAB 21;"▝1";AT 9,10;"▝2";AT 3,27;"N";AT 4,27;"↑".
   $627C,$F6 Line 320: PLOT 92,136: DRAW 5,9: DRAW INT PI,-5: PLOT 97,136: DRAW
 . 5,7: DRAW 5,-7: PLOT 105,139: DRAW INT PI,6: DRAW 5,-9: PLOT 111,140: DRAW
 . 5,4: DRAW 6,-8: CIRCLE 219,144,12.
@@ -576,17 +587,17 @@ N $5D06 Corrupted line 15 (LIST protection).
   $A791,$32 Line 5010: LET Y=O: LET M$="YOU WERE NOT FAST ENOUGH!": GO TO VAL
 . "5018".
   $A7C3,$09 Line 5012: LET Y=U.
-  $A7CC,$1A7 Line 5019: POKE 23606,247: POKE 23607,242: PRINT " !""#$ %",,"
+  $A7CC,$01A7 Line 5019: POKE 23606,247: POKE 23607,242: PRINT " !""#$ %",,"
 . &'()* +";TAB 25;",-.     /0123 4";TAB 25;"567    89:;<= >";TAB 25;"?@A   
 . BCDEF G";TAB 0;"HIJKL MN",,"OP QRSTU VW";TAB 21;"XYZ\] ↑_£abcdefghijklm";TAB
 . 20;"no   pqrst uvwxyz   {|}~©".
   $A973,$FF Line 5030: POKE 23607,245: PRINT AT 8,13;"!      ""# $%&'()*
 . +,-./0123456789     :;< = >?@AB C   DEFGHIJKLMNO    PQR
 . STUVWXYZ[\]↑_£abcdefghij    klmno pqrstuv wxyz{|}~ ©".
-  $AA72,$12A Line 5050: POKE 23607,248: PRINT AT 12,11;"!""#$   %&'()* 
-. +,-./012345   6789:      ;<=>?@ABC D EFGHIJKLMNOP";TAB 21;"QRSTUVW X 
-. YZ[\]↑_";TAB 24;"£abcdefghi";TAB 25;"jklmnop";TAB 26;"qrstuvwxy";TAB 28;"z
-. {|}~©";TAB 32.
+  $AA72,$012A Line 5050: POKE 23607,248: PRINT AT
+. 12,11;"!""#$   %&'()*  +,-./012345   6789:      ;<=>?@ABC D EFGHIJKLM█NOP";TAB
+. 21;"QRS██TUVW X  YZ[\██]↑_";TAB 24;"£a███bcdefg███hi";TAB
+. 25;"jkl████████mnop";TAB 26;"qrstuv███wxy";TAB 28;"z {|█}~©";TAB 32.
   $AB9C,$49 Line 5070: POKE VAL "23606",VAL "254": POKE VAL "23607",VAL "251":
 . PRINT "£[]{";TAB 0;"}";TAB 32.
   $ABE5,$94 Line 5120: PRINT PAPER 5;AT 10,15;"abc";AT 11,15; PAPER 6;"def";AT
@@ -645,11 +656,12 @@ N $5D06 Corrupted line 15 (LIST protection).
   $B421,$14 Line 6075: IF INKEY$="C" THEN GO TO VAL "6000".
   $B435,$21 Line 6080: BEEP .02,29: GO TO VAL "6065".
   $B456,$12 Line 7000: PAPER VAL "7": INK VAL "9": CLS.
-  $B468,$87 Line 7001: PRINT "        ": PRINT "              ": PRINT "        
-.     ": PRINT "         ".
+  $B468,$87 Line 7001: PRINT "   ▄▖▄▖ ▗▄  ▄ ▄▖▗▄▄▄ ▄▄▄▖▗▄▄": PRINT
+. "   ▐▗▐  ▌ ▌ ▐▚▐ ▐ ▌▐ ▐  ▌ ▌ ▚": PRINT "   ▐▐▐  ▛▀▌ ▐▐▐   ▌  ▐▀▘▖ ▌ ▐": PRINT
+. "   ▐▘▜ ▗▙▗▙ ▟▖▜  ▗▙  ▟▄▄▌▗▙▄▘".
   $B4EF,$CF Line 7005: PRINT AT 7,4;"DEAD";AT 7,23;"DEAD";AT 9,5;"OR";AT
 . 9,24;"OR";AT 11,4;"ALIVE";AT 11,23;"ALIVE";AT 13,4;"$";R(L);AT 13,23;"$";R(L).
-  $B5BE,$142 Line 7010: PLOT 117,135: DRAW -7,-17: DRAW 18,-10: DRAW O,15: DRAW
+  $B5BE,$0142 Line 7010: PLOT 117,135: DRAW -7,-17: DRAW 18,-10: DRAW O,15: DRAW
 . 10,12: DRAW 8,-17: DRAW -18,-10: PLOT 127,123: DRAW -10,12: DRAW 10,-9: DRAW
 . 11,9: PLOT 145,120: DRAW 15,-R: DRAW -32,-12: PLOT 127,106: DRAW -32,12: DRAW
 . 15,R.
@@ -682,7 +694,7 @@ N $5D06 Corrupted line 15 (LIST protection).
 . "113",VAL "98": DRAW O,VAL "13": PLOT VAL "112",VAL "105": DRAW O,VAL "7":
 . PLOT VAL "142",VAL "96": DRAW O,VAL "15": PLOT VAL "143",VAL "98": DRAW O,VAL
 . "13": PLOT VAL "144",VAL "105": DRAW O,VAL "7".
-  $BADD,$1B5 Line 7065: PLOT 138,70: DRAW O,10: PLOT 117,70: DRAW O,11: PLOT
+  $BADD,$01B5 Line 7065: PLOT 138,70: DRAW O,10: PLOT 117,70: DRAW O,11: PLOT
 . 100,64: DRAW 14,O: DRAW O,6: PLOT 116,71: PLOT 115,71: DRAW 8,-4: DRAW O,-9:
 . PLOT 121,66: PLOT 120,65: DRAW O,-3: PLOT 119,61: PLOT 118,61: DRAW -3,3: PLOT
 . 132,58: DRAW O,9: DRAW 7,3: PLOT 133,67: DRAW 3,-6: DRAW 4,3: DRAW O,5: PLOT
@@ -695,15 +707,15 @@ N $5D06 Corrupted line 15 (LIST protection).
 . 148,103: PLOT 148,102: PLOT 147,101.
   $BD94,$75 Line 7085: IF D$(L)="A RIGHT EARING....." THEN PLOT 109,103: PLOT
 . 109,101: PLOT 108,102: PLOT 108,103.
-  $BE09,$12E Line 7090: IF D$(L)="A MOUSTACHE........" THEN PLOT 128,87: DRAW
+  $BE09,$012E Line 7090: IF D$(L)="A MOUSTACHE........" THEN PLOT 128,87: DRAW
 . 4,O: PLOT 128,86: DRAW 4,O: PLOT 128,85: DRAW 5,O: PLOT 134,84: PLOT 133,84:
 . PLOT 126,87: DRAW -3,O: PLOT 126,86: DRAW -4,O: PLOT 126,85: DRAW -4,O: PLOT
 . 121,84: PLOT 122,84.
-  $BF37,$12C Line 7095: IF D$(L)="PATCH ON LEFT EYE.." THEN PLOT 132,101: DRAW
+  $BF37,$012C Line 7095: IF D$(L)="PATCH ON LEFT EYE.." THEN PLOT 132,101: DRAW
 . 5,O: PLOT 132,102: DRAW 6,O: PLOT 132,103: DRAW 7,O: PLOT 132,104: DRAW 7,O:
 . PLOT 129,105: DRAW 10,O: PLOT 133,106: DRAW 6,O: PLOT 135,107: DRAW 4,O: PLOT
 . 140,108: PLOT 141,108.
-  $C063,$102 Line 7100: IF D$(L)="PATCH ON RIGHT EYE." THEN PLOT 115,107: DRAW
+  $C063,$0102 Line 7100: IF D$(L)="PATCH ON RIGHT EYE." THEN PLOT 115,107: DRAW
 . 6,O: PLOT 116,106: DRAW 10,O: PLOT 116,105: DRAW 7,O: PLOT 116,104: DRAW 7,O:
 . PLOT 116,103: DRAW 7,O: PLOT 116,102: DRAW 7,O: PLOT 117,101: DRAW 5,O.
   $C165,$4D Line 7105: LET L$="SEE PICTURE": IF D$(L)="A LIMP IN LEFT LEG." THEN
@@ -786,8 +798,8 @@ N $5D06 Corrupted line 15 (LIST protection).
 . HOME ONE NIGHT  WHEN YOU HEAR A GUNSHOT."," YOU FIND A DYING MAN LYING IN","
 . THE ROAD.HE MUTTERS THE WORDS;  ""THE WILD BUNCH...THE MAN WITH".
   $CDF8,$15 Line 8910: PRINT " ";D$(MB);"""".
-  $CE0D,$145 Line 8915: PRINT AT 10,R;"THE MAN COUGHS AND DIES."," YOU PICK UP A
-. COLT 45 THAT MUST BELONG TO THE MURDERER.","  AT THAT MOMENT THE SHERIFF","
+  $CE0D,$0145 Line 8915: PRINT AT 10,R;"THE MAN COUGHS AND DIES."," YOU PICK UP
+. A COLT 45 THAT MUST BELONG TO THE MURDERER.","  AT THAT MOMENT THE SHERIFF","
 . RIDES UP.HE SEES YOU WITH THE   BODY AND THE GUN IN YOUR HAND.  HE
 . SHOUTS;""DON'T MOVE OR I'LL   FILL YOU FULL OF LEAD!"""," YOU RUN OFF INTO THE
 . NIGHT WITH BULLETS FLYING PAST YOUR HEAD.".
@@ -826,11 +838,11 @@ N $5D06 Corrupted line 15 (LIST protection).
   $D372,$1B Line 9012: DATA "A RIGHT EARING.....".
   $D38D,$52 Line 9015: DATA "GEORGE PARKER","HARRY LONGBOUGH","HARVEY
 . LOGAN","ELZA LAY","BEN KILPATRICK".
-  $D3DF,$167 Line 9020: DATA
+  $D3DF,$0167 Line 9020: DATA
 . U,15,1.5,15,.5,13,.75,12,U,13,U,15,U,13,U,12,.5,10,U,8,U,7,1.5,3,.1,-60,.1,-60
 . ,.1,-60,.5,3,U,8,.5,8,U,8,U,10,U,12,U,13,U,12,U,10,U,8,R,10.
   $D546,$24 Line 9025: DATA U,8,U,10,R,8.
-  $D56A,$13D Line 9035: DATA
+  $D56A,$013D Line 9035: DATA
 . 1.5,7,.75,14,U,10,1.5,12,U,10,U,12,1.5,14,1.5,19,1.5,17,U,19,.1,-60,.1,-60,.1,
 . -60,1.25,7,.75,14,U,10,1.5,12,U,9,U,5,R,7.
   $D6A7,$4B Line 9045: DATA "DRY GULCH","DODGE CITY","NUGGET
@@ -860,7 +872,7 @@ N $5D06 Corrupted line 15 (LIST protection).
   $DBB8,$AD Line 9110: DATA
 . O,5,3,-21,-10,5,O,2,5,-6,3,R,O,-15,-7,-21,5,-15,O,R,-10,-6,-7,R,O.
   $DC65,$53 Line 9120: DATA R,3,U,4,3,R,U,R,3,R,5,4,R,4,5.
-  $DCB8,$175 Line 9140: DATA "HORSE---------------","SADDLE--------------",".44
+  $DCB8,$0175 Line 9140: DATA "HORSE---------------","SADDLE--------------",".44
 . COLT------------",".45 COLT------------","COLT .44 BULLETS----","COLT .45
 . BULLETS----","WINCHESTER RIFLE----","WINCHESTER
 . BULLETS--","KNIFE---------------","FOOD FOR 1 DAY------","HORSE FOOD FOR 1
@@ -906,18 +918,18 @@ N $5D06 Corrupted line 15 (LIST protection).
 . " KILLED THE ONLY MAN WHO COULD": PRINT : PRINT " PROVE YOUR INNOCENCE. DEAD
 . MEN": PRINT : PRINT " DON'T CONFESS....": LET F$="IDIOT".
   $E500,$16 Line 9720: GO SUB VAL "9500": GO TO VAL "9800".
-  $E516,$114 Line 9800: PAPER R: BORDER R: CLS : LET X=62298: LET T=8: GO SUB
+  $E516,$0114 Line 9800: PAPER R: BORDER R: CLS : LET X=62298: LET T=8: GO SUB
 . 9900: DRAW -17,29: PLOT 139,137: DRAW -16,28: PLOT 73,137: DRAW 17,-30: PLOT
 . 107,78: DRAW 16,-30: PRINT AT 6,14;"TOP";AT 8,13;"GRADE";AT 10,13;F$: GO TO
 . 9525.
-  $E62A,$99 Line 9850: BORDER R: PAPER R: INK O: CLS : LET S$="": FOR N=U TO 13:
-. PRINT AT N,13;S$: NEXT N: FOR N=4 TO 6: PRINT AT N,10;S$;S$;S$: NEXT N: INK 9:
-. PRINT PAPER O;AT 5,12;"R.I.P": GO TO 9525.
+  $E62A,$99 Line 9850: BORDER R: PAPER R: INK O: CLS : LET S$="███": FOR N=U TO
+. 13: PRINT AT N,13;S$: NEXT N: FOR N=4 TO 6: PRINT AT N,10;S$;S$;S$: NEXT N:
+. INK 9: PRINT PAPER O;AT 5,12;"R.I.P": GO TO 9525.
   $E6C3,$F5 Line 9870: PAPER R: BORDER R: INK 0: CLS : LET X=62331: LET T=29:
-. PRINT AT R,9;"";AT 14,9;"": FOR N=INT PI TO 13: PRINT PAPER 5;AT N,9;"       
-. ": NEXT N: GO SUB 9900: LET X=62240: FOR N=1 TO 28: PLOT PEEK X,PEEK (X+1):
-. LET X=X+2: NEXT N.
-  $E7B8,$120 Line 9871: PLOT 108,95: DRAW 28,O,PI: PLOT 126,73: DRAW -3,R: PLOT
+. PRINT AT R,9;"█████████████";AT 14,9;"█████████████": FOR N=INT PI TO 13:
+. PRINT PAPER 5;AT N,9;"█  ▌  ▌  ▌  █": NEXT N: GO SUB 9900: LET X=62240: FOR
+. N=1 TO 28: PLOT PEEK X,PEEK (X+1): LET X=X+2: NEXT N.
+  $E7B8,$0120 Line 9871: PLOT 108,95: DRAW 28,O,PI: PLOT 126,73: DRAW -3,R: PLOT
 . 116,86: DRAW 12,O,-PI: PLOT 127,110: DRAW 5,3,-PI/R: PLOT 117,110: DRAW
 . -5,3,PI/R: PLOT 147,72: DRAW 6,-8,-PI/R: PLOT 97,72: DRAW -6,-8,PI/R: GO TO
 . 9525.
@@ -927,8 +939,8 @@ N $5D06 Corrupted line 15 (LIST protection).
 
 b $E92F BASIC Terminator
 @ $E92F label=BASIC_Terminator
-D $E92F #HTML(#N$FFFF marker after the BASIC program, followed by two spare bytes
-. before the <code>USR</code> target.)
+D $E92F #HTML(#N$FFFF marker after the BASIC program, followed by two spare
+. bytes before the <code>USR</code> target.)
   $E92F,$02
 
 u $E931
@@ -936,80 +948,85 @@ B $E931,$02
 
 c $E933 Run Bootstrap
 @ $E933 label=Run_Bootstrap
-D $E933 One-shot startup trampoline. BASIC line 1 enters here via
-. USR(VARS-#N$74). It is not game logic: it finishes the load, replaces the
-. decoy line 1 at #SKOOLKID$5C53(PROG) with the real opening from #R$5B01,
-. points BASIC at line #N$270F via #SKOOLKID$5C42(NEWPPC) (that line
-. #HTML(<code>GO TO</code>s 15), then reclaims this stub with
-. #SKOOLKID$19E5(RECLAIM-1) and falls into the interpreter. It never returns
-. from #HTML(<code>USR</code>).
-N $E933 Point #REGix at the machine stack and read the USR return word.
+D $E933 One-shot loader stub, entered from line 1 of the BASIC program. It
+. finishes the load, replaces the decoy line at #SKOOLKID$5C53(PROG) with the
+. real opening from #R$5B01, points BASIC at line 9999 via
+. #SKOOLKID$5C42(NEWPPC), then reclaims its own memory with
+. #SKOOLKID$19E5(RECLAIM-1). #HTML(That returns to the <code>USR</code>
+. function as normal, and BASIC carries on from that line, which goes to line
+. 15 to start the game.)
+N $E933 Find the error return address on the machine stack, which is where
+. #SKOOLKID$5C3D(ERR_SP) points.
   $E933,$04 Clear #REGix.
   $E937,$02 Point #REGix at the machine stack.
-  $E939,$03 Fetch the low byte of the USR return address into #REGa.
-N $E93C Shuffle the USR return address and stash the reclaim start.
+  $E939,$03 Fetch the low byte of the error return address into #REGa.
+N $E93C Scramble the error return address, so that an error or BREAK no longer
+. returns to the normal ROM error handler.
   $E93C,$01 Disable interrupts.
-  $E93D,$04 Shift the high byte of the USR return address right.
-  $E941,$02 Shift the low byte of the USR return address left.
-  $E943,$03 Write the shuffled low byte back to the stack frame.
-  $E946,$03 Mix in the high byte of the USR return address.
+  $E93D,$04 Shift the high byte of the error return address left.
+  $E941,$02 Shift the low byte of the error return address left.
+  $E943,$03 Write the scrambled low byte back to the stack.
+  $E946,$03 Mix in the scrambled high byte (the result isn't used).
   $E949,$01 Stash the reclaim start address on the stack.
-N $E94A Prepare flags and timing for the pilot-tone search.
+N $E94A Get ready to search for the pilot tone. Only the value in #REGc matters
+. here, as nothing uses #REGix or the saved flags before they're replaced.
   $E94A,$04 Set #REGix to #N($0001,$04,$04).
-  $E94E,$01 Clear the carry flag.
-  $E94F,$01 Set the carry flag.
-  $E950,$01 Switch to the shadow flags.
+  $E94E,$03 Save the flags with carry set.
   $E951,$02 Set the EAR/border state in #REGc to #N$22.
 N $E953 Listen for six double edges that look like a pilot pulse.
 @ $E953 label=Run_Bootstrap_Detect_Pilot
   $E953,$02 Set the pilot pair count in #REGe to #N$06.
-N $E955 Timing loop body.
+N $E955 Time one pair of edges, and start again if it doesn't look like a pilot
+. pulse.
 @ $E955 label=Run_Bootstrap_Detect_Pilot_Loop
   $E955,$02 Set the timing constant in #REGb to #N$9C.
   $E957,$03 Call #SKOOLKID$05E3(LD-EDGE-2).
   $E95A,$02 Jump back to #R$E953 if the carry flag is reset.
-  $E95C,$05 Jump back to #R$E953 if #REGb is at least #N$C6.
+  $E95C,$05 Jump back to #R$E953 if #REGb is #N$C6 or lower (the pulses
+. are too short to be a pilot tone).
   $E961,$01 Decrease the pilot pair count by one.
-  $E962,$02 Jump to #R$E955 until the pilot pair count is zero.
-  $E964,$01 Increase the pilot pair count by one.
-N $E965 Prepare the data-block load into #R$5B01.
+  $E962,$02 Jump back to #R$E955 if the pilot pair count isn't zero.
+  $E964,$01 Reset the Z flag, so that the ROM loader checks the first byte as
+. the flag byte.
+N $E965 The pilot tone has been found, so load the payload into #R$5B01. The ROM
+. loader is entered part-way through, after its own pilot tone search.
   $E965,$02 Set #REGa to #N$FF to indicate this is a data block, not a header.
   $E967,$01 Set the carry flag (load, do not verify).
   $E968,$01 Switch to the shadow flags.
   $E969,$03 Set the block length in #REGde to #N($0047,$04,$04) bytes.
   $E96C,$04 Point the load destination in #REGix at #R$5B01.
-N $E970 Load the data block via #SKOOLKID$0556,$058F(LD-SYNC).
   $E970,$03 Call #SKOOLKID$0556,$058F(LD-SYNC).
 N $E973 Apply the workspace patch and hand control back to BASIC.
 @ $E973 label=Run_Bootstrap_Apply
   $E973,$01 Disable interrupts.
-  $E974,$04 Fetch the reclaim end address into #REGde from #R$5B3F.
+  $E974,$04 Fetch *#R$5B3F into #REGde (never used).
   $E978,$02 Jump to #R$E97A.
-N $E97A Set NEWPPC from the loaded workspace.
+N $E97A The jump above only goes to the next instruction. Tell BASIC which line
+. to run after this stub returns.
 @ $E97A label=Run_Bootstrap_Apply_Body
-  $E97A,$03 Fetch #SKOOLKID$5C53(PROG) into #REGhl.
-  $E97D,$01 Exchange #REGde and #REGhl.
+  $E97A,$03 Fetch *#SKOOLKID$5C53(PROG) into #REGhl.
+  $E97D,$01 Move the program address into #REGde.
   $E97E,$08 Write *#R$5B41 to *#SKOOLKID$5C42(NEWPPC).
-  $E986,$04 Clear #SKOOLKID$5C44(NSPPC).
-N $E98A Copy the workspace over #SKOOLKID$5C53(PROG).
+  $E986,$04 Write #N$00 to *#SKOOLKID$5C44(NSPPC).
+N $E98A Replace the decoy line with the real opening of line 15, which makes the
+. BASIC program valid again.
   $E98A,$08 Copy #N$3E bytes from #R$5B01 over *#SKOOLKID$5C53(PROG).
-N $E992 Seed #REGhl' and enable interrupts.
+N $E992 The ROM needs this value in #REGhl' to return safely to BASIC.
   $E992,$01 Switch to the shadow registers.
   $E993,$03 Set #REGhl' to #N$2758.
   $E996,$01 Switch back to the normal registers.
   $E997,$01 Enable interrupts.
-N $E998 Reclaim this stub via #SKOOLKID$19E5(RECLAIM-1).
+N $E998 The stub isn't needed again, so remove everything from #R$E933 up to
+. the BASIC variables.
   $E998,$01 Restore the reclaim start address into #REGde from the stack.
-  $E999,$03 Fetch #SKOOLKID$5C4B(VARS) into #REGhl (reclaim end).
+  $E999,$03 Fetch *#SKOOLKID$5C4B(VARS) into #REGhl (reclaim end).
   $E99C,$03 Jump to #SKOOLKID$19E5(RECLAIM-1).
-
-
 
 u $E99F
   $E99F,$08
 
 b $E9A7 BASIC Variables
-@ $E9A7 label=BasicVariables
+@ $E9A7 label=BASIC_Variables
 D $E9A7 Saved BASIC variables at load, from #SKOOLKID$5C4B(VARS) up to the
 . #N$80 end marker. #HTML(<code>u</code> / <code>o</code> /
 . <code>r</code> are the numeric constants #N$01 / #N$00 / #N$02;
@@ -1025,90 +1042,95 @@ N $E9B9 Numeric variable hc (#N$00).
   $E9B9,$07
 N $E9C0 String variable q$ ("NOBODY").
   $E9C0,$03 Name and length.
-T $E9C3,$06 "NOBODY"
+T $E9C3,$06 "#STR(#PC,$00,$06)".
 N $E9C9 End marker.
   $E9C9,$01
 
 b $E9CA Edit Line
-@ $E9CA label=EditLine
+@ $E9CA label=Edit_Line
 D $E9CA The current BASIC edit line, from #SKOOLKID$5C59(E_LINE) up to
 . #SKOOLKID$5C61(WORKSP). Left over from #HTML(<code>LOAD ""</code>).
   $E9CA,$05
 
-u $E9CF Unused
-D $E9CF Free memory above #SKOOLKID$5C65(STKEND). #HTML(<code>WORKSP</code>,
-. <code>STKBOT</code> and <code>STKEND</code> all point here in this
-. snapshot, so the calculator stack is empty.) The non-zero bytes are
-. leftover loader state, not program data; the ROM reuses this space for
-. workspace and BASIC allocations as the game runs.
-  $E9CF,$0951
+u $E9CF
+D $E9CF Free memory above #SKOOLKID$5C65(STKEND), with the machine stack at the
+. top. #SKOOLKID$5C61(WORKSP), #SKOOLKID$5C63(STKBOT) and
+. #SKOOLKID$5C65(STKEND) all point here in this snapshot, so the calculator
+. stack is empty. The ROM uses this space for workspace and BASIC allocations
+. as the game runs.
+B $E9CF,$0937
+N $F306 The machine stack, up to #SKOOLKID$5CB2(RAMTOP).
+W $F306,$1A,$02
 
 b $F320 Plot Points
 @ $F320 label=Plot_Points
-D $F320 Twenty-eight coordinate pairs read by BASIC line 9870: LET X=62240
-. then PLOT PEEK X,PEEK (X+1) for #N$1C steps.
+D $F320 Twenty-eight coordinate pairs for the
+. #LINK(Graphics#prisoner_screen)(prisoner screen), read by BASIC line 9870: LET
+. X=62240 then PLOT PEEK X,PEEK (X+1) for #N$1C steps.
   $F320,$38,$02
 
 u $F358
   $F358,$02
 
-b $F35A Draw Segments
+b $F35A Draw Segments: Top Grade
 @ $F35A label=Draw_Segments_Top_Grade
 D $F35A Eight PLOT/DRAW segments (#N$04 bytes each: plot X, plot Y, draw
-. X, draw Y) used by BASIC line 9800 via GO SUB 9900 with T=8.
+. X, draw Y) for the #LINK(Graphics#top_grade_screen)(top grade screen), used by
+. BASIC line 9800 via GO SUB 9900 with T=8.
   $F35A,$20,$04
 
 u $F37A
   $F37A,$01
 
-b $F37B Draw Segments
+b $F37B Draw Segments: Ending
 @ $F37B label=Draw_Segments_Ending
-D $F37B Twenty-nine PLOT/DRAW segments (#N$04 bytes each) used by BASIC
-. line 9870 via GO SUB 9900 with T=29.
+D $F37B Twenty-nine PLOT/DRAW segments (#N$04 bytes each) for the
+. #LINK(Graphics#prisoner_screen)(prisoner screen), used by BASIC line 9870 via
+. GO SUB 9900 with T=29.
   $F37B,$74,$04
 
 u $F3EF
   $F3EF,$08
 
-b $F3F7 Glyphs #N$01
-@ $F3F7 label=Glyphs_1
+b $F3F7 Graphics: Gunfight Street Upper
+@ $F3F7 label=Graphics_GunfightStreet_Upper
 D $F3F7 Ninety-six glyphs (codes #N$20-#N$7F). BASIC line 5019 sets
-. #SKOOLKID$5C36(CHARS) to #N$F2F7 so character code #N$20 reads from
-. here (gunfight street layer 1).
-  $F3F7,$08 #UDGTABLE(default,centre,centre)
-. { #N($20+(#PC-$F3F7)/$08) | #UDG(#PC) } UDGTABLE#
+. #SKOOLKID$5C36(CHARS) to #R$E9CF(#N$F2F7) so character code #N$20
+. reads from here. This is layer 1 of the
+. #LINK(Graphics#gunfight_sequence)(gunfight street).
+  $F3F7,$08 #N($20+(#PC-$F3F7)/$08): #UDG(#PC)
 L $F3F7,$08,$60
 
-b $F6F7 Glyphs #N$02
-@ $F6F7 label=Glyphs_2
+b $F6F7 Graphics: Gunfight Street Middle
+@ $F6F7 label=Graphics_GunfightStreet_Middle
 D $F6F7 Ninety-six glyphs (codes #N$20-#N$7F). BASIC line 5030 sets
-. #SKOOLKID$5C36(CHARS) to #N$F5F7 so character code #N$20 reads from
-. here (gunfight street layer 2).
-  $F6F7,$08 #UDGTABLE(default,centre,centre)
-. { #N($20+(#PC-$F6F7)/$08) | #UDG(#PC) } UDGTABLE#
+. #SKOOLKID$5C36(CHARS) to #R$F3F7(#N$F5F7) so character code #N$20
+. reads from here. This is layer 2 of the
+. #LINK(Graphics#gunfight_sequence)(gunfight street).
+  $F6F7,$08 #N($20+(#PC-$F6F7)/$08): #UDG(#PC)
 L $F6F7,$08,$60
 
-b $F9F7 Glyphs #N$03
-@ $F9F7 label=Glyphs_3
+b $F9F7 Graphics: Gunfight Street Lower
+@ $F9F7 label=Graphics_GunfightStreet_Lower
 D $F9F7 Ninety-six glyphs (codes #N$20-#N$7F). BASIC line 5050 sets
-. #SKOOLKID$5C36(CHARS) to #N$F8F7 so character code #N$20 reads from
-. here (gunfight street layer 3).
-  $F9F7,$08 #UDGTABLE(default,centre,centre)
-. { #N($20+(#PC-$F9F7)/$08) | #UDG(#PC) } UDGTABLE#
+. #SKOOLKID$5C36(CHARS) to #R$F6F7(#N$F8F7) so character code #N$20
+. reads from here. This is layer 3 of the
+. #LINK(Graphics#gunfight_sequence)(gunfight street).
+  $F9F7,$08 #N($20+(#PC-$F9F7)/$08): #UDG(#PC)
 L $F9F7,$08,$60
 
 u $FCF7
   $FCF7,$07
 
-b $FCFE Glyphs #N$04
-@ $FCFE label=Glyphs_4
+b $FCFE Font
+@ $FCFE label=Font
 D $FCFE Ninety-six glyphs (codes #N$20-#N$7F). BASIC line 5070 sets
-. #SKOOLKID$5C36(CHARS) to #N$FBFE so character code #N$20 reads from
-. here. Also used as the game font (map symbols, poker text, &amp;c.).
-. Occupies the top of RAM, overlapping the Spectrum's default UDG
-. area.
-  $FCFE,$08 #UDGTABLE(default,centre,centre)
-. { #N($20+(#PC-$FCFE)/$08) | #UDG(#PC) } UDGTABLE#
+. #SKOOLKID$5C36(CHARS) to #R$F9F7(#N$FBFE) so character code #N$20
+. reads from here. This is the main game font, and it also holds the map
+. symbols, the playing card suits and the gunfight cowboy (the lower-case
+. letters, printed by lines 5120, 5200, 5250 and 5300). Occupies the top of
+. RAM, overlapping the Spectrum's default UDG area.
+  $FCFE,$08 #N($20+(#PC-$FCFE)/$08): #UDG(#PC)
 L $FCFE,$08,$60
 
 u $FFFE

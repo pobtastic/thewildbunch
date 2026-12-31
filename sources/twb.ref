@@ -5,17 +5,20 @@
 ;
 ; To build the HTML disassembly, run these commands:
 ;   tap2sna.py @thewildbunch.t2s
-;   sna2skool.py -H --ini ListRefs=2 -c sources/thewildbunch.ctl TheWildBunch.z80 > sources/thewildbunch.skool
-;   skool2html.py -H sources/thewildbunch.skool -T dark -T wide -toOa
+;   sna2skool.py -H --ini ListRefs=2 -c sources/twb.ctl TheWildBunch.z80 > sources/twb.skool
+;   skool2html.py -H sources/twb.skool -T dark -T wide -toOa
 
 [Config]
-RefFiles=bases.ref;analytics.ref;basic.ref;changelog.ref;graphics.ref;pokes.ref
+Expand=#INCLUDE(Expand)
+RefFiles=bases.ref;analytics.ref;basic.ref;changelog.ref;facts.ref;graphics.ref;pokes.ref
 GameDir=thewildbunch
+HtmlWriterClass=:twb.WildBunchHtmlWriter
 
 [Game]
 Game=The Wild Bunch
-Logo=#SCR$02,$00,$10,$20,$04,$4000,$5800(/images/logo)
-Copyright=&copy; 1984 Firebird Software Ltd<br />&copy; 2026 ArcadeGeek LTD.
+Logo=#LOGO0,0(logo)
+Release=The Wild Bunch RAM disassembly 20261231
+Copyright=&#169; 1984 Firebird Software Ltd<br />&#169; 2026 ArcadeGeek LTD.
 Repository=https://github.com/pobtastic/thewildbunch/
 Canonical=https://skoolkit.arcadegeek.co.uk/thewildbunch/
 GameIndexUrl=https://skoolkit.arcadegeek.co.uk/thewildbunch/
@@ -24,7 +27,7 @@ LinkInternalOperands=1
 AddressAnchor={address#IF({base}==16)(:04x)}
 
 [PageHeaders]
-GameIndex=The complete<>RAM disassembly (work in progress)
+GameIndex=The complete<>RAM disassembly
 
 [Index:Graphics:Graphics And Sound]
 Graphics
@@ -34,3 +37,9 @@ Graphics=graphics/graphics.html
 
 [Page:Graphics]
 SectionPrefix=Graphics
+
+[Expand]
+; Header logo. publish.ref calls #LOGO1,1(logo-hex) and #LOGO0,1(logo-dec).
+#DEF(#LOGO(dark,trans)(fname)
+  #SCR$02,$00,$10,$20,$04,$4000,$5800({ImagePath}/$fname)
+)
