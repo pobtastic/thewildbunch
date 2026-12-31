@@ -73,7 +73,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-c">
 <table class="header">
@@ -99,7 +99,7 @@ Next: <a href="E99F.html">E99F</a>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-One-shot startup trampoline. BASIC line 1 enters here via USR(VARS-74). It is not game logic: it finishes the load, replaces the decoy line 1 at <a rel="noopener nofollow" href="https://skoolkit.ca/disassemblies/rom/hex/asm/5C53.html">PROG</a> with the real opening from <a href="5B01.html">Bootstrap_Workspace</a>, points BASIC at line 270F via <a rel="noopener nofollow" href="https://skoolkit.ca/disassemblies/rom/hex/asm/5C42.html">NEWPPC</a> (that line <code>GO TO</code>s 15, then reclaims this stub with <a rel="noopener nofollow" href="https://skoolkit.ca/disassemblies/rom/hex/asm/19E5.html">RECLAIM-1</a> and falls into the interpreter. It never returns from <code>USR</code>.
+One-shot loader stub, entered from line 1 of the BASIC program. It finishes the load, replaces the decoy line at <a rel="noopener nofollow" href="https://skoolkit.ca/disassemblies/rom/hex/asm/5C53.html">PROG</a> with the real opening from <a href="5B01.html">Bootstrap_Workspace</a>, points BASIC at line 9999 via <a rel="noopener nofollow" href="https://skoolkit.ca/disassemblies/rom/hex/asm/5C42.html">NEWPPC</a>, then reclaims its own memory with <a rel="noopener nofollow" href="https://skoolkit.ca/disassemblies/rom/hex/asm/19E5.html">RECLAIM-1</a>. That returns to the <code>USR</code> function as normal, and BASIC carries on from that line, which goes to line 15 to start the game.
 </div>
 </div>
 </td>
@@ -109,7 +109,7 @@ One-shot startup trampoline. BASIC line 1 enters here via USR(VARS-74). It is no
 <span id="e933"></span>
 <div class="comments">
 <div class="paragraph">
-Point <span class="register">IX</span> at the machine stack and read the USR return word.
+Find the error return address on the machine stack, which is where <a rel="noopener nofollow" href="https://skoolkit.ca/disassemblies/rom/hex/asm/5C3D.html">ERR_SP</a> points.
 </div>
 </div>
 </td>
@@ -130,14 +130,14 @@ Point <span class="register">IX</span> at the machine stack and read the USR ret
 <td class="asm-label"></td>
 <td class="address-1"><span id="e939"></span>E939</td>
 <td class="instruction">LD A,(IX+$14)</td>
-<td class="comment-1" rowspan="1">Fetch the low byte of the USR return address into <span class="register">A</span>.</td>
+<td class="comment-1" rowspan="1">Fetch the low byte of the error return address into <span class="register">A</span>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="e93c"></span>
 <div class="comments">
 <div class="paragraph">
-Shuffle the USR return address and stash the reclaim start.
+Scramble the error return address, so that an error or BREAK no longer returns to the normal ROM error handler.
 </div>
 </div>
 </td>
@@ -152,25 +152,25 @@ Shuffle the USR return address and stash the reclaim start.
 <td class="asm-label"></td>
 <td class="address-1"><span id="e93d"></span>E93D</td>
 <td class="instruction">SLA (IX+$15)</td>
-<td class="comment-1" rowspan="1">Shift the high byte of the USR return address right.</td>
+<td class="comment-1" rowspan="1">Shift the high byte of the error return address left.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e941"></span>E941</td>
 <td class="instruction">SLA A</td>
-<td class="comment-1" rowspan="1">Shift the low byte of the USR return address left.</td>
+<td class="comment-1" rowspan="1">Shift the low byte of the error return address left.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e943"></span>E943</td>
 <td class="instruction">LD (IX+$14),A</td>
-<td class="comment-1" rowspan="1">Write the shuffled low byte back to the stack frame.</td>
+<td class="comment-1" rowspan="1">Write the scrambled low byte back to the stack.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e946"></span>E946</td>
 <td class="instruction">XOR (IX+$15)</td>
-<td class="comment-1" rowspan="1">Mix in the high byte of the USR return address.</td>
+<td class="comment-1" rowspan="1">Mix in the scrambled high byte (the result isn't used).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -183,7 +183,7 @@ Shuffle the USR return address and stash the reclaim start.
 <span id="e94a"></span>
 <div class="comments">
 <div class="paragraph">
-Prepare flags and timing for the pilot-tone search.
+Get ready to search for the pilot tone. Only the value in <span class="register">C</span> matters here, as nothing uses <span class="register">IX</span> or the saved flags before they're replaced.
 </div>
 </div>
 </td>
@@ -198,19 +198,17 @@ Prepare flags and timing for the pilot-tone search.
 <td class="asm-label"></td>
 <td class="address-1"><span id="e94e"></span>E94E</td>
 <td class="instruction">AND A</td>
-<td class="comment-1" rowspan="1">Clear the carry flag.</td>
+<td class="comment-1" rowspan="3">Save the flags with carry set.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e94f"></span>E94F</td>
 <td class="instruction">SCF</td>
-<td class="comment-1" rowspan="1">Set the carry flag.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e950"></span>E950</td>
 <td class="instruction">EX AF,AF'</td>
-<td class="comment-1" rowspan="1">Switch to the shadow flags.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -239,7 +237,7 @@ Listen for six double edges that look like a pilot pulse.
 <span id="e955"></span>
 <div class="comments">
 <div class="paragraph">
-Timing loop body.
+Time one pair of edges, and start again if it doesn't look like a pilot pulse.
 </div>
 </div>
 </td>
@@ -266,7 +264,7 @@ Timing loop body.
 <td class="asm-label"></td>
 <td class="address-1"><span id="e95c"></span>E95C</td>
 <td class="instruction">LD A,$C6</td>
-<td class="comment-1" rowspan="3">Jump back to <a href="E933.html#e953">Run_Bootstrap_Detect_Pilot</a> if <span class="register">B</span> is at least C6.</td>
+<td class="comment-1" rowspan="3">Jump back to <a href="E933.html#e953">Run_Bootstrap_Detect_Pilot</a> if <span class="register">B</span> is C6 or lower (the pulses are too short to be a pilot tone).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -288,20 +286,20 @@ Timing loop body.
 <td class="asm-label"></td>
 <td class="address-1"><span id="e962"></span>E962</td>
 <td class="instruction">JR NZ,<a href="E933.html#e955">Run_Bootstrap_Detect_Pilot_Loop</a></td>
-<td class="comment-1" rowspan="1">Jump to <a href="E933.html#e955">Run_Bootstrap_Detect_Pilot_Loop</a> until the pilot pair count is zero.</td>
+<td class="comment-1" rowspan="1">Jump back to <a href="E933.html#e955">Run_Bootstrap_Detect_Pilot_Loop</a> if the pilot pair count isn't zero.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e964"></span>E964</td>
 <td class="instruction">INC E</td>
-<td class="comment-1" rowspan="1">Increase the pilot pair count by one.</td>
+<td class="comment-1" rowspan="1">Reset the Z flag, so that the ROM loader checks the first byte as the flag byte.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="e965"></span>
 <div class="comments">
 <div class="paragraph">
-Prepare the data-block load into <a href="5B01.html">Bootstrap_Workspace</a>.
+The pilot tone has been found, so load the payload into <a href="5B01.html">Bootstrap_Workspace</a>. The ROM loader is entered part-way through, after its own pilot tone search.
 </div>
 </div>
 </td>
@@ -337,16 +335,6 @@ Prepare the data-block load into <a href="5B01.html">Bootstrap_Workspace</a>.
 <td class="comment-1" rowspan="1">Point the load destination in <span class="register">IX</span> at <a href="5B01.html">Bootstrap_Workspace</a>.</td>
 </tr>
 <tr>
-<td class="routine-comment" colspan="5">
-<span id="e970"></span>
-<div class="comments">
-<div class="paragraph">
-Load the data block via <a rel="noopener nofollow" href="https://skoolkit.ca/disassemblies/rom/hex/asm/0556.html&#35;058F">LD-SYNC</a>.
-</div>
-</div>
-</td>
-</tr>
-<tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e970"></span>E970</td>
 <td class="instruction">CALL $058F</td>
@@ -372,7 +360,7 @@ Apply the workspace patch and hand control back to BASIC.
 <td class="asm-label"></td>
 <td class="address-1"><span id="e974"></span>E974</td>
 <td class="instruction">LD DE,($5B3F)</td>
-<td class="comment-1" rowspan="1">Fetch the reclaim end address into <span class="register">DE</span> from <a href="5B01.html#5b3f">Bootstrap_Reclaim_End</a>.</td>
+<td class="comment-1" rowspan="1">Fetch *<a href="5B01.html#5b3f">Bootstrap_Unused_Word</a> into <span class="register">DE</span> (never used).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -385,7 +373,7 @@ Apply the workspace patch and hand control back to BASIC.
 <span id="e97a"></span>
 <div class="comments">
 <div class="paragraph">
-Set NEWPPC from the loaded workspace.
+The jump above only goes to the next instruction. Tell BASIC which line to run after this stub returns.
 </div>
 </div>
 </td>
@@ -394,13 +382,13 @@ Set NEWPPC from the loaded workspace.
 <td class="asm-label">Run_Bootstrap_Apply_Body</td>
 <td class="address-2"><span id="e97a"></span>E97A</td>
 <td class="instruction">LD HL,($5C53)</td>
-<td class="comment-1" rowspan="1">Fetch <a rel="noopener nofollow" href="https://skoolkit.ca/disassemblies/rom/hex/asm/5C53.html">PROG</a> into <span class="register">HL</span>.</td>
+<td class="comment-1" rowspan="1">Fetch *<a rel="noopener nofollow" href="https://skoolkit.ca/disassemblies/rom/hex/asm/5C53.html">PROG</a> into <span class="register">HL</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="e97d"></span>E97D</td>
 <td class="instruction">EX DE,HL</td>
-<td class="comment-1" rowspan="1">Exchange <span class="register">DE</span> and <span class="register">HL</span>.</td>
+<td class="comment-1" rowspan="1">Move the program address into <span class="register">DE</span>.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -417,14 +405,14 @@ Set NEWPPC from the loaded workspace.
 <td class="asm-label"></td>
 <td class="address-1"><span id="e986"></span>E986</td>
 <td class="instruction">LD (IY+$0A),$00</td>
-<td class="comment-1" rowspan="1">Clear <a rel="noopener nofollow" href="https://skoolkit.ca/disassemblies/rom/hex/asm/5C44.html">NSPPC</a>.</td>
+<td class="comment-1" rowspan="1">Write 00 to *<a rel="noopener nofollow" href="https://skoolkit.ca/disassemblies/rom/hex/asm/5C44.html">NSPPC</a>.</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="e98a"></span>
 <div class="comments">
 <div class="paragraph">
-Copy the workspace over <a rel="noopener nofollow" href="https://skoolkit.ca/disassemblies/rom/hex/asm/5C53.html">PROG</a>.
+Replace the decoy line with the real opening of line 15, which makes the BASIC program valid again.
 </div>
 </div>
 </td>
@@ -450,7 +438,7 @@ Copy the workspace over <a rel="noopener nofollow" href="https://skoolkit.ca/dis
 <span id="e992"></span>
 <div class="comments">
 <div class="paragraph">
-Seed <span class="register">HL'</span> and enable interrupts.
+The ROM needs this value in <span class="register">HL'</span> to return safely to BASIC.
 </div>
 </div>
 </td>
@@ -484,7 +472,7 @@ Seed <span class="register">HL'</span> and enable interrupts.
 <span id="e998"></span>
 <div class="comments">
 <div class="paragraph">
-Reclaim this stub via <a rel="noopener nofollow" href="https://skoolkit.ca/disassemblies/rom/hex/asm/19E5.html">RECLAIM-1</a>.
+The stub isn't needed again, so remove everything from <a href="E933.html">Run_Bootstrap</a> up to the BASIC variables.
 </div>
 </div>
 </td>
@@ -499,7 +487,7 @@ Reclaim this stub via <a rel="noopener nofollow" href="https://skoolkit.ca/disas
 <td class="asm-label"></td>
 <td class="address-1"><span id="e999"></span>E999</td>
 <td class="instruction">LD HL,($5C4B)</td>
-<td class="comment-1" rowspan="1">Fetch <a rel="noopener nofollow" href="https://skoolkit.ca/disassemblies/rom/hex/asm/5C4B.html">VARS</a> into <span class="register">HL</span> (reclaim end).</td>
+<td class="comment-1" rowspan="1">Fetch *<a rel="noopener nofollow" href="https://skoolkit.ca/disassemblies/rom/hex/asm/5C4B.html">VARS</a> into <span class="register">HL</span> (reclaim end).</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -520,8 +508,8 @@ Next: <a href="E99F.html">E99F</a>
 </tr>
 </table>
 <footer>
-<div class="release"></div>
-<div class="copyright">&copy; 1984 Firebird Software Ltd<br />&copy; 2026 ArcadeGeek LTD.</div>
+<div class="release">The Wild Bunch RAM disassembly 20261231</div>
+<div class="copyright">&#169; 1984 Firebird Software Ltd<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/thewildbunch/">Source code</a>.</div>
 <div><a href="../dec/asm/59699.html">Switch to decimal</a>.</div>

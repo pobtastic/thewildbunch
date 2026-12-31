@@ -73,12 +73,12 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-b">
 <table class="header">
 <tr>
-<td class="logo"><a href="../index.html"><img alt="logo" src="../images/logo.png" /></a></td>
+<td class="logo"><a href="../index.html"><img alt="logo" src="../../images/logo.png" /></a></td>
 <td class="page-header">Data</td>
 </tr>
 </table>
@@ -99,7 +99,7 @@ Next: <a href="23755.html">23755</a>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Tape payload for <a href="59699.html">Run_Bootstrap</a>. The first 62 bytes replace the decoy line at <a rel="noopener nofollow" href="https://skoolkit.ca/disassemblies/rom/asm/23635.html">PROG</a> with the opening of BASIC line 21; the two words that follow feed reclaim and <a rel="noopener nofollow" href="https://skoolkit.ca/disassemblies/rom/asm/23618.html">NEWPPC</a>.
+Tape payload for <a href="59699.html">Run_Bootstrap</a>. The first 62 bytes replace the decoy line at <a rel="noopener nofollow" href="https://skoolkit.ca/disassemblies/rom/asm/23635.html">PROG</a> with the opening of BASIC line 15.
 </div>
 </div>
 </td>
@@ -118,20 +118,20 @@ BASIC line header (big-endian line number, little-endian length).
 <td class="asm-label">Bootstrap_Workspace</td>
 <td class="address-1"><span id="23297"></span>23297</td>
 <td class="instruction">DEFB 0,15</td>
-<td class="comment-1" rowspan="1">Line number 15 (21).</td>
+<td class="comment-1" rowspan="1">Line number 15.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
 <td class="address-1"><span id="23299"></span>23299</td>
 <td class="instruction">DEFB 111,0</td>
-<td class="comment-1" rowspan="1">Length 111 (body continues past this copy into PROG).</td>
+<td class="comment-1" rowspan="1">Length 0111 (the rest of the line is already in place after <a rel="noopener nofollow" href="https://skoolkit.ca/disassemblies/rom/asm/23635.html">PROG</a>).</td>
 </tr>
 <tr>
 <td class="routine-comment" colspan="5">
 <span id="23301"></span>
 <div class="comments">
 <div class="paragraph">
-Start of line 21 body (tokens), copied over PROG: <code>PAPER R: CLS: PRINT AT 6,9;"HOWDY PARDNER!": PRINT: PRINT TAB 4;"WHAT "</code>.
+Start of the body of line 15 (tokens): <code>PAPER R: CLS: PRINT AT 6,9;"HOWDY PARDNER!": PRINT: PRINT TAB 4;"WHAT "</code>.
 </div>
 </div>
 </td>
@@ -189,13 +189,13 @@ Start of line 21 body (tokens), copied over PROG: <code>PAPER R: CLS: PRINT AT 6
 <span id="23359"></span>
 <div class="comments">
 <div class="paragraph">
-End address for <a rel="noopener nofollow" href="https://skoolkit.ca/disassemblies/rom/asm/6629.html">RECLAIM-1</a>, read at <a href="59699.html#59764">59764</a>.
+Fetched at <a href="59699.html#59763">59764</a> but overwritten before anything uses it.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">Bootstrap_Reclaim_End</td>
+<td class="asm-label">Bootstrap_Unused_Word</td>
 <td class="address-1"><span id="23359"></span>23359</td>
 <td class="instruction">DEFW 0</td>
 <td class="comment-1" rowspan="1"></td>
@@ -205,7 +205,7 @@ End address for <a rel="noopener nofollow" href="https://skoolkit.ca/disassembli
 <span id="23361"></span>
 <div class="comments">
 <div class="paragraph">
-Line number written to <a rel="noopener nofollow" href="https://skoolkit.ca/disassemblies/rom/asm/23618.html">NEWPPC</a> (9999 = 9999).
+Line number written to <a rel="noopener nofollow" href="https://skoolkit.ca/disassemblies/rom/asm/23618.html">NEWPPC</a> (9999).
 </div>
 </div>
 </td>
@@ -214,6 +214,22 @@ Line number written to <a rel="noopener nofollow" href="https://skoolkit.ca/disa
 <td class="asm-label">Bootstrap_New_Line</td>
 <td class="address-1"><span id="23361"></span>23361</td>
 <td class="instruction">DEFW 9999</td>
+<td class="comment-1" rowspan="1"></td>
+</tr>
+<tr>
+<td class="routine-comment" colspan="5">
+<span id="23363"></span>
+<div class="comments">
+<div class="paragraph">
+The last 5 bytes of the payload aren't used.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label"></td>
+<td class="address-1"><span id="23363"></span>23363</td>
+<td class="instruction">DEFB 255,255,0,0,0</td>
 <td class="comment-1" rowspan="1"></td>
 </tr>
 </table>
@@ -229,8 +245,8 @@ Next: <a href="23755.html">23755</a>
 </tr>
 </table>
 <footer>
-<div class="release"></div>
-<div class="copyright">&copy; 1984 Firebird Software Ltd<br />&copy; 2026 ArcadeGeek LTD.</div>
+<div class="release">The Wild Bunch RAM disassembly 20261231</div>
+<div class="copyright">&#169; 1984 Firebird Software Ltd<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/thewildbunch/">Source code</a>.</div>
 <div><a href="../../asm/5B01.html">Switch to hexadecimal</a>.</div>

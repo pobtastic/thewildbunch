@@ -73,7 +73,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-b">
 <table class="header">
@@ -99,13 +99,23 @@ Next: <a href="E92F.html">E92F</a>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-The game is mostly Sinclair BASIC. See the recovered listing on the <a href="../reference/basic.html">BASIC listing</a> page. <code>LIST</code> only shows line 1; line 15's header is corrupted on the tape so listing stops. The program still runs. Line 1 does <code>RANDOMIZE USR (VARS-74)</code> digits show 8C, hidden float 74 entering <a href="E933.html">Run_Bootstrap</a>.
+The game is mostly Sinclair BASIC. See the recovered listing on the <a href="../reference/basic.html">BASIC listing</a> page. <code>LIST</code> shows nothing useful. Line 1 starts with five cursor-lefts, <code>PAPER 7</code> and <code>INK 7</code>, so its text can't be seen, and the false line header at <a href="5CCB.html#5d06">5D06</a> stops the listing. <a href="E933.html">Run_Bootstrap</a> replaces both when the game starts.
 </div>
 </div>
 </td>
 </tr>
 <tr>
-<td class="asm-label">BasicProgram</td>
+<td class="routine-comment" colspan="5">
+<span id="5ccb"></span>
+<div class="comments">
+<div class="paragraph">
+The numbers in line 1 are false too. The digits are 5, 6, 2 and 140, but the hidden floating-point values which BASIC uses are 23627, 23628, 256 and 116, so <code>RANDOMIZE USR</code> enters <a href="E933.html">Run_Bootstrap</a>.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="asm-label">BASIC_Program</td>
 <td class="address-1"><span id="5ccb"></span>5CCB</td>
 <td class="instruction">DEFB $00,$01,$37,$00,$08,$08,$08,$08</td>
 <td class="comment-1" rowspan="8">Line 1: RANDOMIZE USR ((PEEK 23627)+((PEEK 23628)*256)-116).</td>
@@ -956,7 +966,7 @@ Corrupted line 15 (LIST protection).
 <td class="asm-label"></td>
 <td class="address-1"><span id="61b5"></span>61B5</td>
 <td class="instruction">DEFB $01,$3B,$C3,$00,$F5,$DA,$36,$0E</td>
-<td class="comment-1" rowspan="25">Line 315: PRINT PAPER 6;AT 7,6;"_";AT 2,9;"4";AT 5,3;"5   _";AT 6,9;"_   3";TAB 21;"1";AT 9,10;"2";AT 3,27;"N";AT 4,27;"↑".</td>
+<td class="comment-1" rowspan="25">Line 315: PRINT PAPER 6;AT 7,6;"_";AT 2,9;"4▘";AT 5,3;"5▜   _";AT 6,9;"_   ▝3";TAB 21;"▝1";AT 9,10;"▝2";AT 3,27;"N";AT 4,27;"↑".</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -13498,7 +13508,7 @@ Corrupted line 15 (LIST protection).
 <td class="asm-label"></td>
 <td class="address-1"><span id="aa72"></span>AA72</td>
 <td class="instruction">DEFB $13,$BA,$26,$01,$F4,$32,$33,$36</td>
-<td class="comment-1" rowspan="38">Line 5050: POKE 23607,248: PRINT AT 12,11;"!""#$   %&amp;'()* +,-./012345   6789:      ;&lt;=&gt;?@ABC D EFGHIJKLMNOP";TAB 21;"QRSTUVW X YZ[\]↑_";TAB 24;"£abcdefghi";TAB 25;"jklmnop";TAB 26;"qrstuvwxy";TAB 28;"z {|}~©";TAB 32.</td>
+<td class="comment-1" rowspan="38">Line 5050: POKE 23607,248: PRINT AT 12,11;"!""#$   %&amp;'()*  +,-./012345   6789:      ;&lt;=&gt;?@ABC D EFGHIJKLM█NOP";TAB 21;"QRS██TUVW X  YZ[\██]↑_";TAB 24;"£a███bcdefg███hi";TAB 25;"jkl████████mnop";TAB 26;"qrstuv███wxy";TAB 28;"z {|█}~©";TAB 32.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -15232,7 +15242,7 @@ Corrupted line 15 (LIST protection).
 <td class="asm-label"></td>
 <td class="address-1"><span id="b468"></span>B468</td>
 <td class="instruction">DEFB $1B,$59,$83,$00,$F5,$22,$20,$20</td>
-<td class="comment-1" rowspan="17">Line 7001: PRINT "        ": PRINT "              ": PRINT " ": PRINT "         ".</td>
+<td class="comment-1" rowspan="17">Line 7001: PRINT "   ▄▖▄▖ ▗▄  ▄ ▄▖▗▄▄▄ ▄▄▄▖▗▄▄": PRINT "   ▐▗▐  ▌ ▌ ▐▚▐ ▐ ▌▐ ▐  ▌ ▌ ▚": PRINT "   ▐▐▐  ▛▀▌ ▐▐▐   ▌  ▐▀▘▖ ▌ ▐": PRINT "   ▐▘▜ ▗▙▗▙ ▟▖▜  ▗▙  ▟▄▄▌▗▙▄▘".</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -23645,7 +23655,7 @@ Corrupted line 15 (LIST protection).
 <td class="asm-label"></td>
 <td class="address-1"><span id="e62a"></span>E62A</td>
 <td class="instruction">DEFB $26,$7A,$95,$00,$E7,$52,$3A,$DA</td>
-<td class="comment-1" rowspan="20">Line 9850: BORDER R: PAPER R: INK O: CLS : LET S$="": FOR N=U TO 13: PRINT AT N,13;S$: NEXT N: FOR N=4 TO 6: PRINT AT N,10;S$;S$;S$: NEXT N: INK 9: PRINT PAPER O;AT 5,12;"R.I.P": GO TO 9525.</td>
+<td class="comment-1" rowspan="20">Line 9850: BORDER R: PAPER R: INK O: CLS : LET S$="███": FOR N=U TO 13: PRINT AT N,13;S$: NEXT N: FOR N=4 TO 6: PRINT AT N,10;S$;S$;S$: NEXT N: INK 9: PRINT PAPER O;AT 5,12;"R.I.P": GO TO 9525.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -23746,7 +23756,7 @@ Corrupted line 15 (LIST protection).
 <td class="asm-label"></td>
 <td class="address-1"><span id="e6c3"></span>E6C3</td>
 <td class="instruction">DEFB $26,$8E,$F1,$00,$DA,$52,$3A,$E7</td>
-<td class="comment-1" rowspan="31">Line 9870: PAPER R: BORDER R: INK 0: CLS : LET X=62331: LET T=29: PRINT AT R,9;"";AT 14,9;"": FOR N=INT PI TO 13: PRINT PAPER 5;AT N,9;" ": NEXT N: GO SUB 9900: LET X=62240: FOR N=1 TO 28: PLOT PEEK X,PEEK (X+1): LET X=X+2: NEXT N.</td>
+<td class="comment-1" rowspan="31">Line 9870: PAPER R: BORDER R: INK 0: CLS : LET X=62331: LET T=29: PRINT AT R,9;"█████████████";AT 14,9;"█████████████": FOR N=INT PI TO 13: PRINT PAPER 5;AT N,9;"█  ▌  ▌  ▌  █": NEXT N: GO SUB 9900: LET X=62240: FOR N=1 TO 28: PLOT PEEK X,PEEK (X+1): LET X=X+2: NEXT N.</td>
 </tr>
 <tr>
 <td class="asm-label"></td>
@@ -24154,8 +24164,8 @@ Next: <a href="E92F.html">E92F</a>
 </tr>
 </table>
 <footer>
-<div class="release"></div>
-<div class="copyright">&copy; 1984 Firebird Software Ltd<br />&copy; 2026 ArcadeGeek LTD.</div>
+<div class="release">The Wild Bunch RAM disassembly 20261231</div>
+<div class="copyright">&#169; 1984 Firebird Software Ltd<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/thewildbunch/">Source code</a>.</div>
 <div><a href="../dec/asm/23755.html">Switch to decimal</a>.</div>

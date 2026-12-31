@@ -73,7 +73,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Graphics">
 <table class="header">
@@ -99,22 +99,22 @@ Four custom-<code>CHARS</code> <code>PRINT</code> layers (lines 5019-5120),
 then cowboy frames at 5200/5250 and the hit overlay at 5300-5305.
 </div>
 <div class="paragraph">
-<table>
+<table class="default">
 <tr>
-<th>Ready (5120)</th>
-<th>Drawing... (5200)</th>
+<th colspan="1" rowspan="1">Ready (5120)</th>
+<th colspan="1" rowspan="1">Drawing... (5200)</th>
 </tr>
 <tr>
-<td><img src="../images/gunfight.png" alt="Gunfight ready"/></td>
-<td><img src="../images/gunfight-draw1.png" alt="Gunfight drawing"/></td>
+<td class="centre" colspan="1" rowspan="1"><img alt="Gunfight: ready" src="../images/gunfight.png" /></td>
+<td class="centre" colspan="1" rowspan="1"><img alt="Gunfight: drawing" src="../images/gunfight-draw1.png" /></td>
 </tr>
 <tr>
-<th>Shooting (5250)</th>
-<th>Hit — AAAGGH! (5300-5305)</th>
+<th colspan="1" rowspan="1">Shooting (5250)</th>
+<th colspan="1" rowspan="1">Hit — AAAGGH! (5300-5305)</th>
 </tr>
 <tr>
-<td><img src="../images/gunfight-draw2.png" alt="Gunfight shooting"/></td>
-<td><img src="../images/gunfight-aaaggh.png" alt="Gunfight AAAGGH"/></td>
+<td class="centre" colspan="1" rowspan="1"><img alt="Gunfight: shooting" src="../images/gunfight-draw2.png" /></td>
+<td class="centre" colspan="1" rowspan="1"><img alt="Gunfight: hit" src="../images/gunfight-aaaggh.png" /></td>
 </tr>
 </table>
 </div>
@@ -126,9 +126,9 @@ then cowboy frames at 5200/5250 and the hit overlay at 5300-5305.
 Lines 310-325 (<code>~</code> border, <code>_</code> cacti, compass).
 </div>
 <div class="paragraph">
-<table>
+<table class="default">
 <tr>
-<td><img src="../images/town-map.png" alt="Town map"/></td>
+<td class="centre" colspan="1" rowspan="1"><img alt="Town map" src="../images/town-map.png" /></td>
 </tr>
 </table>
 </div>
@@ -140,9 +140,9 @@ Lines 310-325 (<code>~</code> border, <code>_</code> cacti, compass).
 Lines 9800 / <a href="../asm/F35A.html">Draw_Segments_Top_Grade</a> and 9525.
 </div>
 <div class="paragraph">
-<table>
+<table class="default">
 <tr>
-<td><img src="../images/top-grade.png" alt="Top grade screen"/></td>
+<td class="centre" colspan="1" rowspan="1"><img alt="Top grade screen" src="../images/top-grade.png" /></td>
 </tr>
 </table>
 </div>
@@ -154,9 +154,9 @@ Lines 9800 / <a href="../asm/F35A.html">Draw_Segments_Top_Grade</a> and 9525.
 Lines 9870-9871 / <a href="../asm/F37B.html">Draw_Segments_Ending</a>, <a href="../asm/F320.html">Plot_Points</a> and 9525.
 </div>
 <div class="paragraph">
-<table>
+<table class="default">
 <tr>
-<td><img src="../images/ending.png" alt="Prisoner screen"/></td>
+<td class="centre" colspan="1" rowspan="1"><img alt="Prisoner screen" src="../images/ending.png" /></td>
 </tr>
 </table>
 </div>
@@ -168,9 +168,9 @@ Lines 9870-9871 / <a href="../asm/F37B.html">Draw_Segments_Ending</a>, <a href="
 Lines 9850 and 9525.
 </div>
 <div class="paragraph">
-<table>
+<table class="default">
 <tr>
-<td><img src="../images/rip.png" alt="R.I.P. screen"/></td>
+<td class="centre" colspan="1" rowspan="1"><img alt="R.I.P. screen" src="../images/rip.png" /></td>
 </tr>
 </table>
 </div>
@@ -183,14 +183,14 @@ Lines 7000-7140. The face is shared; <code>D$(L)</code> selects extras
 (patch, scar, moustache, missing ear, &amp;c. — DATA at 9001-9012).
 </div>
 <div class="paragraph">
-<table>
+<table class="default">
 <tr>
-<th>Harry Longbough (L=2, limp)</th>
-<th>Harvey Logan (L=3, eyepatch)</th>
+<th colspan="1" rowspan="1">Harry Longbough (L=2, limp)</th>
+<th colspan="1" rowspan="1">Harvey Logan (L=3, eyepatch)</th>
 </tr>
 <tr>
-<td><img src="../images/wanted-poster.png" alt="Wanted poster Longbough"/></td>
-<td><img src="../images/wanted-poster-eyepatch.png" alt="Wanted poster Logan eyepatch"/></td>
+<td class="centre" colspan="1" rowspan="1"><img alt="Wanted poster" src="../images/wanted-poster.png" /></td>
+<td class="centre" colspan="1" rowspan="1"><img alt="Wanted poster" src="../images/wanted-poster-eyepatch.png" /></td>
 </tr>
 </table>
 </div>
@@ -204,61 +204,59 @@ Base face (lines 7010-7065) plus <code>D$(L)</code> extras from DATA
 is unchanged.
 </div>
 <div class="paragraph">
-<table>
+<table class="default">
 <tr>
-<th>Base</th>
-<th>Moustache</th>
+<th colspan="2" rowspan="1">Base</th>
 </tr>
 <tr>
-<td><img src="../images/wanted-face.png" alt="Base face"/></td>
-<td><img src="../images/wanted-face-a-moustache.png" alt="Moustache"/></td>
+<td class="centre" colspan="2" rowspan="1"><img alt="Face: none" src="../images/wanted-face.png" /></td>
 </tr>
 <tr>
-<th>Patch on right eye</th>
-<th>Patch on left eye</th>
+<th colspan="1" rowspan="1">Moustache</th>
+<th colspan="1" rowspan="1">No eyebrows</th>
 </tr>
 <tr>
-<td><img src="../images/wanted-face-patch-on-right-eye.png" alt="Patch on right eye"/></td>
-<td><img src="../images/wanted-face-patch-on-left-eye.png" alt="Patch on left eye"/></td>
+<td class="centre" colspan="1" rowspan="1"><img alt="Face: a moustache" src="../images/wanted-face-a-moustache.png" /></td>
+<td class="centre" colspan="1" rowspan="1"><img alt="Face: no eyebrows" src="../images/wanted-face-no-eyebrows.png" /></td>
 </tr>
 <tr>
-<th>Scar on left cheek</th>
-<th>Scar on right cheek</th>
+<th colspan="1" rowspan="1">Patch on right eye</th>
+<th colspan="1" rowspan="1">Patch on left eye</th>
 </tr>
 <tr>
-<td><img src="../images/wanted-face-scar-on-left-cheek.png" alt="Scar on left cheek"/></td>
-<td><img src="../images/wanted-face-scar-on-right-cheek.png" alt="Scar on right cheek"/></td>
+<td class="centre" colspan="1" rowspan="1"><img alt="Face: patch on right eye" src="../images/wanted-face-patch-on-right-eye.png" /></td>
+<td class="centre" colspan="1" rowspan="1"><img alt="Face: patch on left eye" src="../images/wanted-face-patch-on-left-eye.png" /></td>
 </tr>
 <tr>
-<th>No left ear</th>
-<th>No right ear</th>
+<th colspan="1" rowspan="1">Scar on left cheek</th>
+<th colspan="1" rowspan="1">Scar on right cheek</th>
 </tr>
 <tr>
-<td><img src="../images/wanted-face-no-left-ear.png" alt="No left ear"/></td>
-<td><img src="../images/wanted-face-no-right-ear.png" alt="No right ear"/></td>
+<td class="centre" colspan="1" rowspan="1"><img alt="Face: scar on left cheek" src="../images/wanted-face-scar-on-left-cheek.png" /></td>
+<td class="centre" colspan="1" rowspan="1"><img alt="Face: scar on right cheek" src="../images/wanted-face-scar-on-right-cheek.png" /></td>
 </tr>
 <tr>
-<th>No eyebrows</th>
-<th>Left earring</th>
+<th colspan="1" rowspan="1">No left ear</th>
+<th colspan="1" rowspan="1">No right ear</th>
 </tr>
 <tr>
-<td><img src="../images/wanted-face-no-eyebrows.png" alt="No eyebrows"/></td>
-<td><img src="../images/wanted-face-a-left-earing.png" alt="Left earring"/></td>
+<td class="centre" colspan="1" rowspan="1"><img alt="Face: no left ear" src="../images/wanted-face-no-left-ear.png" /></td>
+<td class="centre" colspan="1" rowspan="1"><img alt="Face: no right ear" src="../images/wanted-face-no-right-ear.png" /></td>
 </tr>
 <tr>
-<th>Right earring</th>
-<th></th>
+<th colspan="1" rowspan="1">Left earring</th>
+<th colspan="1" rowspan="1">Right earring</th>
 </tr>
 <tr>
-<td><img src="../images/wanted-face-a-right-earing.png" alt="Right earring"/></td>
-<td></td>
+<td class="centre" colspan="1" rowspan="1"><img alt="Face: a left earing" src="../images/wanted-face-a-left-earing.png" /></td>
+<td class="centre" colspan="1" rowspan="1"><img alt="Face: a right earing" src="../images/wanted-face-a-right-earing.png" /></td>
 </tr>
 </table>
 </div>
 </div>
 <footer>
-<div class="release"></div>
-<div class="copyright">&copy; 1984 Firebird Software Ltd<br />&copy; 2026 ArcadeGeek LTD.</div>
+<div class="release">The Wild Bunch RAM disassembly 20261231</div>
+<div class="copyright">&#169; 1984 Firebird Software Ltd<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/thewildbunch/">Source code</a>.</div>
 <div><a href="../dec/graphics/graphics.html">Switch to decimal</a>.</div>

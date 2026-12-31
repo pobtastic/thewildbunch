@@ -73,7 +73,7 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Basic">
 <table class="header">
@@ -83,21 +83,23 @@
 </tr>
 </table>
 <p>The Wild Bunch is mostly Sinclair BASIC. The commercial tape stores the
-program as a single <code>PROGRAM</code> block with a one-line stub that
-<code>LIST</code> will show, then the real tokenised program with line 15's
-header deliberately corrupted so listing stops. This page is a recovered
-<code>LIST</code> of that program (507 lines). Line 15 is
-reconstructed from the prompt text and the pre-production tape; every other
-line is taken from the post-load snapshot.</p>
+program as a single <code>PROGRAM</code> block with a one-line stub,
+which control codes hide from <code>LIST</code>, then the real tokenised program
+with line 15's header deliberately corrupted so listing stops. This page is a
+recovered <code>LIST</code> of that program (507 lines). The opening of line 15
+is taken from the data which the loader stub copies over the start of the
+program (see <a href="../asm/5B01.html">Bootstrap_Workspace</a>); everything else is taken from the post-load snapshot.</p>
 <p>Line 1 enters the machine-code stub with
-<code>RANDOMIZE USR (VARS-116)</code>. The digits in the line say
-<code>140</code>, but the hidden floating-point value is <code>116</code>.
+<code>RANDOMIZE USR (VARS-116)</code>. The digits in the line are
+<code>5</code>, <code>6</code>, <code>2</code> and <code>140</code>, but the
+hidden floating-point values are <code>23627</code>, <code>23628</code>,
+<code>256</code> and <code>116</code>, which are the ones shown below.
 In this snapshot that is <a href="../asm/E933.html">Run_Bootstrap</a>. The tap2sna start address
 <a href="../asm/E933.html#e973">Run_Bootstrap_Apply</a> sits further into the same stub. Game logic, text and data are
-the BASIC below; the stub holds graphics helpers and the USR entry.</p>
+the BASIC below; the stub only finishes loading and then starts the game.</p>
 <pre class="basic" style="white-space:pre; overflow:auto; font-size:12px; line-height:1.35">
 1 RANDOMIZE USR ((PEEK 23627)+((PEEK 23628)*256)-116)
-15 PRINT &quot;WHAT NAME DO YOU GO BY?&quot;: INPUT &quot;ENTER NAME &quot;; LINE N$: IF N$=&quot;&quot; THEN GO TO VAL &quot;15&quot;
+15 PAPER R: CLS : PRINT AT 6,9;&quot;HOWDY PARDNER!&quot;: PRINT : PRINT TAB 4;&quot;WHAT NAME DO YOU GO BY?&quot;: INPUT &quot;ENTER NAME &quot;; LINE N$: IF N$=&quot;&quot; THEN GO TO VAL &quot;15&quot;
 20 BEEP .4,-10: CLS : PRINT AT 8,3;&quot;ENTER LEVEL OF DIFFICULTY&quot;: INPUT &quot; LEVEL 1,2 OR 3 &quot;; LINE E$: LET E$=E$+&quot; &quot;: IF CODE E$(1)&gt;51 OR CODE E$(1)&lt;49 THEN GO TO VAL &quot;20&quot;
 22 LET LV=VAL E$+U
 30 BEEP .5,30: CLS : PRINT AT 10,10;&quot;PLEASE WAIT&quot;: LET LM=3: LET SC=O: LET JB=O: LET L=6: LET CS=1500: LET DT=O: RANDOMIZE O: DIM T(5,5): RESTORE 9110: FOR N=U TO 5: FOR A=U TO 5: READ S: LET T(N,A)=S: NEXT A: NEXT N
@@ -114,7 +116,7 @@ the BASIC below; the stub holds graphics helpers and the USR entry.</p>
 170 LET MB=INT (RND*5)+U
 180 DIM T$(5,14): RESTORE VAL &quot;9045&quot;: FOR N=U TO 5: READ T$(N): NEXT N: GO TO VAL &quot;8900&quot;
 310 BORDER U: PAPER R: CLS : LET S$=&quot;                            &quot;: FOR N=U TO 30: PRINT AT U,N;&quot;~&quot;;AT 11,N;&quot;~&quot;: NEXT N: FOR N=R TO 10: PRINT AT N,U;&quot;~&quot;; PAPER 6;S$; PAPER R;&quot;~&quot;: NEXT N
-315 PRINT PAPER 6;AT 7,6;&quot;_&quot;;AT 2,9;&quot;4&quot;;AT 5,3;&quot;5   _&quot;;AT 6,9;&quot;_   3&quot;;TAB 21;&quot;1&quot;;AT 9,10;&quot;2&quot;;AT 3,27;&quot;N&quot;;AT 4,27;&quot;↑&quot;
+315 PRINT PAPER 6;AT 7,6;&quot;_&quot;;AT 2,9;&quot;4▘&quot;;AT 5,3;&quot;5▜   _&quot;;AT 6,9;&quot;_   ▝3&quot;;TAB 21;&quot;▝1&quot;;AT 9,10;&quot;▝2&quot;;AT 3,27;&quot;N&quot;;AT 4,27;&quot;↑&quot;
 320 PLOT 92,136: DRAW 5,9: DRAW INT PI,-5: PLOT 97,136: DRAW 5,7: DRAW 5,-7: PLOT 105,139: DRAW INT PI,6: DRAW 5,-9: PLOT 111,140: DRAW 5,4: DRAW 6,-8: CIRCLE 219,144,12
 325 PRINT AT 13,R;&quot;1=DRY GULCH : 2=DODGE CITY&quot;;TAB R;&quot;3=NUGGET CITY : 4=BULLETVILLE&quot;;TAB 8;&quot;5=DEADMANS CREEK&quot;;AT 16,7;&quot;------------------&quot;
 330 RESTORE VAL &quot;9050&quot;: FOR N=U TO 5: READ Z: READ X: BEEP Z/4,X+3: NEXT N: RETURN
@@ -406,7 +408,7 @@ the BASIC below; the stub holds graphics helpers and the USR entry.</p>
 5012 LET Y=U
 5019 POKE 23606,247: POKE 23607,242: PRINT &quot; !&quot;&quot;#$ %&quot;,,&quot; &amp;&#x27;()* +&quot;;TAB 25;&quot;,-.     /0123 4&quot;;TAB 25;&quot;567    89:;&lt;= &gt;&quot;;TAB 25;&quot;?@A    BCDEF G&quot;;TAB 0;&quot;HIJKL MN&quot;,,&quot;OP QRSTU VW&quot;;TAB 21;&quot;XYZ\] ↑_£abcdefghijklm&quot;;TAB 20;&quot;no   pqrst uvwxyz   {|}~©&quot;
 5030 POKE 23607,245: PRINT AT 8,13;&quot;!      &quot;&quot;# $%&amp;&#x27;()* +,-./0123456789     :;&lt; = &gt;?@AB C   DEFGHIJKLMNO    PQR STUVWXYZ[\]↑_£abcdefghij    klmno pqrstuv wxyz{|}~ ©&quot;
-5050 POKE 23607,248: PRINT AT 12,11;&quot;!&quot;&quot;#$   %&amp;&#x27;()*  +,-./012345   6789:      ;&lt;=&gt;?@ABC D EFGHIJKLMNOP&quot;;TAB 21;&quot;QRSTUVW X  YZ[\]↑_&quot;;TAB 24;&quot;£abcdefghi&quot;;TAB 25;&quot;jklmnop&quot;;TAB 26;&quot;qrstuvwxy&quot;;TAB 28;&quot;z {|}~©&quot;;TAB 32
+5050 POKE 23607,248: PRINT AT 12,11;&quot;!&quot;&quot;#$   %&amp;&#x27;()*  +,-./012345   6789:      ;&lt;=&gt;?@ABC D EFGHIJKLM█NOP&quot;;TAB 21;&quot;QRS██TUVW X  YZ[\██]↑_&quot;;TAB 24;&quot;£a███bcdefg███hi&quot;;TAB 25;&quot;jkl████████mnop&quot;;TAB 26;&quot;qrstuv███wxy&quot;;TAB 28;&quot;z {|█}~©&quot;;TAB 32
 5070 POKE VAL &quot;23606&quot;,VAL &quot;254&quot;: POKE VAL &quot;23607&quot;,VAL &quot;251&quot;: PRINT &quot;£[]{&quot;;TAB 0;&quot;}&quot;;TAB 32
 5120 PRINT PAPER 5;AT 10,15;&quot;abc&quot;;AT 11,15; PAPER 6;&quot;def&quot;;AT 12,15;&quot;ghi&quot;;AT 13,15;&quot;jkl&quot;;AT 14,15;&quot;m n&quot;
 5125 LET K=INT (RND*4)+2: FOR D=U TO K: RESTORE VAL &quot;9035&quot;: FOR N=U TO 20: READ H: READ F: BEEP H/3,F
@@ -445,7 +447,7 @@ the BASIC below; the stub holds graphics helpers and the USR entry.</p>
 6075 IF INKEY$=&quot;C&quot; THEN GO TO VAL &quot;6000&quot;
 6080 BEEP .02,29: GO TO VAL &quot;6065&quot;
 7000 PAPER VAL &quot;7&quot;: INK VAL &quot;9&quot;: CLS
-7001 PRINT &quot;        &quot;: PRINT &quot;              &quot;: PRINT &quot;             &quot;: PRINT &quot;         &quot;
+7001 PRINT &quot;   ▄▖▄▖ ▗▄  ▄ ▄▖▗▄▄▄ ▄▄▄▖▗▄▄&quot;: PRINT &quot;   ▐▗▐  ▌ ▌ ▐▚▐ ▐ ▌▐ ▐  ▌ ▌ ▚&quot;: PRINT &quot;   ▐▐▐  ▛▀▌ ▐▐▐   ▌  ▐▀▘▖ ▌ ▐&quot;: PRINT &quot;   ▐▘▜ ▗▙▗▙ ▟▖▜  ▗▙  ▟▄▄▌▗▙▄▘&quot;
 7005 PRINT AT 7,4;&quot;DEAD&quot;;AT 7,23;&quot;DEAD&quot;;AT 9,5;&quot;OR&quot;;AT 9,24;&quot;OR&quot;;AT 11,4;&quot;ALIVE&quot;;AT 11,23;&quot;ALIVE&quot;;AT 13,4;&quot;$&quot;;R(L);AT 13,23;&quot;$&quot;;R(L)
 7010 PLOT 117,135: DRAW -7,-17: DRAW 18,-10: DRAW O,15: DRAW 10,12: DRAW 8,-17: DRAW -18,-10: PLOT 127,123: DRAW -10,12: DRAW 10,-9: DRAW 11,9: PLOT 145,120: DRAW 15,-R: DRAW -32,-12: PLOT 127,106: DRAW -32,12: DRAW 15,R
 7015 PLOT VAL &quot;111&quot;,VAL &quot;112&quot;: DRAW VAL &quot;6&quot;,VAL &quot;-30&quot;: PLOT VAL &quot;145&quot;,VAL &quot;112&quot;: DRAW VAL &quot;-6&quot;,VAL &quot;-30&quot;: DRAW VAL &quot;-22&quot;,O,-PI
@@ -598,15 +600,15 @@ the BASIC below; the stub holds graphics helpers and the USR entry.</p>
 9710 PRINT AT 5,U;&quot;UNFORTUNATELY YOU HAVE JUST&quot;: PRINT : PRINT &quot; KILLED THE ONLY MAN WHO COULD&quot;: PRINT : PRINT &quot; PROVE YOUR INNOCENCE. DEAD MEN&quot;: PRINT : PRINT &quot; DON&#x27;T CONFESS....&quot;: LET F$=&quot;IDIOT&quot;
 9720 GO SUB VAL &quot;9500&quot;: GO TO VAL &quot;9800&quot;
 9800 PAPER R: BORDER R: CLS : LET X=62298: LET T=8: GO SUB 9900: DRAW -17,29: PLOT 139,137: DRAW -16,28: PLOT 73,137: DRAW 17,-30: PLOT 107,78: DRAW 16,-30: PRINT AT 6,14;&quot;TOP&quot;;AT 8,13;&quot;GRADE&quot;;AT 10,13;F$: GO TO 9525
-9850 BORDER R: PAPER R: INK O: CLS : LET S$=&quot;&quot;: FOR N=U TO 13: PRINT AT N,13;S$: NEXT N: FOR N=4 TO 6: PRINT AT N,10;S$;S$;S$: NEXT N: INK 9: PRINT PAPER O;AT 5,12;&quot;R.I.P&quot;: GO TO 9525
-9870 PAPER R: BORDER R: INK 0: CLS : LET X=62331: LET T=29: PRINT AT R,9;&quot;&quot;;AT 14,9;&quot;&quot;: FOR N=INT PI TO 13: PRINT PAPER 5;AT N,9;&quot;        &quot;: NEXT N: GO SUB 9900: LET X=62240: FOR N=1 TO 28: PLOT PEEK X,PEEK (X+1): LET X=X+2: NEXT N
+9850 BORDER R: PAPER R: INK O: CLS : LET S$=&quot;███&quot;: FOR N=U TO 13: PRINT AT N,13;S$: NEXT N: FOR N=4 TO 6: PRINT AT N,10;S$;S$;S$: NEXT N: INK 9: PRINT PAPER O;AT 5,12;&quot;R.I.P&quot;: GO TO 9525
+9870 PAPER R: BORDER R: INK 0: CLS : LET X=62331: LET T=29: PRINT AT R,9;&quot;█████████████&quot;;AT 14,9;&quot;█████████████&quot;: FOR N=INT PI TO 13: PRINT PAPER 5;AT N,9;&quot;█  ▌  ▌  ▌  █&quot;: NEXT N: GO SUB 9900: LET X=62240: FOR N=1 TO 28: PLOT PEEK X,PEEK (X+1): LET X=X+2: NEXT N
 9871 PLOT 108,95: DRAW 28,O,PI: PLOT 126,73: DRAW -3,R: PLOT 116,86: DRAW 12,O,-PI: PLOT 127,110: DRAW 5,3,-PI/R: PLOT 117,110: DRAW -5,3,PI/R: PLOT 147,72: DRAW 6,-8,-PI/R: PLOT 97,72: DRAW -6,-8,PI/R: GO TO 9525
 9900 FOR N=U TO T: PLOT PEEK X,PEEK (X+U): LET X=X+R: DRAW PEEK X,PEEK (X+U): LET X=X+R: NEXT N: RETURN
 9999 INK 9: BEEP .5,O: PAUSE O: GO TO VAL &quot;15&quot;
 </pre>
 <footer>
-<div class="release"></div>
-<div class="copyright">&copy; 1984 Firebird Software Ltd<br />&copy; 2026 ArcadeGeek LTD.</div>
+<div class="release">The Wild Bunch RAM disassembly 20261231</div>
+<div class="copyright">&#169; 1984 Firebird Software Ltd<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/thewildbunch/">Source code</a>.</div>
 <div><a href="../dec/reference/basic.html">Switch to decimal</a>.</div>

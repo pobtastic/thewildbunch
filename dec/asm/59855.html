@@ -73,12 +73,12 @@
 <link rel="stylesheet" type="text/css" href="../skoolkit-dark.css" />
 <link rel="stylesheet" type="text/css" href="../skoolkit-wide.css" />
 <!-- Google Analytics, loaded only after cookie consent -->
-<script async src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
+<script async="async" src="https://skoolkit.arcadegeek.co.uk/assets/analytics.js"></script>
 </head>
 <body class="Asm-u">
 <table class="header">
 <tr>
-<td class="logo"><a href="../index.html"><img alt="logo" src="../images/logo.png" /></a></td>
+<td class="logo"><a href="../index.html"><img alt="logo" src="../../images/logo.png" /></a></td>
 <td class="page-header">Unused</td>
 </tr>
 </table>
@@ -99,7 +99,7 @@ Next: <a href="62240.html">62240</a>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Free memory above <a rel="noopener nofollow" href="https://skoolkit.ca/disassemblies/rom/asm/23653.html">STKEND</a>. <code>WORKSP</code>, <code>STKBOT</code> and <code>STKEND</code> all point here in this snapshot, so the calculator stack is empty. The non-zero bytes are leftover loader state, not program data; the ROM reuses this space for workspace and BASIC allocations as the game runs.
+Free memory above <a rel="noopener nofollow" href="https://skoolkit.ca/disassemblies/rom/asm/23653.html">STKEND</a>, with the machine stack at the top. <a rel="noopener nofollow" href="https://skoolkit.ca/disassemblies/rom/asm/23649.html">WORKSP</a>, <a rel="noopener nofollow" href="https://skoolkit.ca/disassemblies/rom/asm/23651.html">STKBOT</a> and <a rel="noopener nofollow" href="https://skoolkit.ca/disassemblies/rom/asm/23653.html">STKEND</a> all point here in this snapshot, so the calculator stack is empty. The ROM uses this space for workspace and BASIC allocations as the game runs.
 </div>
 </div>
 </td>
@@ -1576,27 +1576,82 @@ Free memory above <a rel="noopener nofollow" href="https://skoolkit.ca/disassemb
 </tr>
 <tr>
 <td class="address-1"><span id="62207"></span>62207</td>
-<td class="instruction">DEFB 52,230,5,205,5,115,233,51</td>
+<td class="instruction">DEFB 52,230,5,205,5,115,233</td>
 <td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
-<td class="address-1"><span id="62215"></span>62215</td>
-<td class="instruction">DEFB 233,43,45,101,51,0,0,237</td>
+<td class="routine-comment" colspan="5">
+<span id="62214"></span>
+<div class="comments">
+<div class="paragraph">
+The machine stack, up to <a rel="noopener nofollow" href="https://skoolkit.ca/disassemblies/rom/asm/23730.html">RAMTOP</a>.
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="address-1"><span id="62214"></span>62214</td>
+<td class="instruction">DEFW <a href="59699.html">Run_Bootstrap</a></td>
 <td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
-<td class="address-1"><span id="62223"></span>62223</td>
-<td class="instruction">DEFB 16,13,0,9,0,133,28,16</td>
+<td class="address-1"><span id="62216"></span>62216</td>
+<td class="instruction">DEFW 11563</td>
 <td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
-<td class="address-1"><span id="62231"></span>62231</td>
-<td class="instruction">DEFB 28,82,27,118,27,12,76,0</td>
+<td class="address-1"><span id="62218"></span>62218</td>
+<td class="instruction">DEFW 13157</td>
 <td class="comment-0" rowspan="1"></td>
 </tr>
 <tr>
-<td class="address-1"><span id="62239"></span>62239</td>
-<td class="instruction">DEFB 62</td>
+<td class="address-1"><span id="62220"></span>62220</td>
+<td class="instruction">DEFW 0</td>
+<td class="comment-0" rowspan="1"></td>
+</tr>
+<tr>
+<td class="address-1"><span id="62222"></span>62222</td>
+<td class="instruction">DEFW 4333</td>
+<td class="comment-0" rowspan="1"></td>
+</tr>
+<tr>
+<td class="address-1"><span id="62224"></span>62224</td>
+<td class="instruction">DEFW 13</td>
+<td class="comment-0" rowspan="1"></td>
+</tr>
+<tr>
+<td class="address-1"><span id="62226"></span>62226</td>
+<td class="instruction">DEFW 9</td>
+<td class="comment-0" rowspan="1"></td>
+</tr>
+<tr>
+<td class="address-1"><span id="62228"></span>62228</td>
+<td class="instruction">DEFW 7301</td>
+<td class="comment-0" rowspan="1"></td>
+</tr>
+<tr>
+<td class="address-1"><span id="62230"></span>62230</td>
+<td class="instruction">DEFW 7184</td>
+<td class="comment-0" rowspan="1"></td>
+</tr>
+<tr>
+<td class="address-1"><span id="62232"></span>62232</td>
+<td class="instruction">DEFW 6994</td>
+<td class="comment-0" rowspan="1"></td>
+</tr>
+<tr>
+<td class="address-1"><span id="62234"></span>62234</td>
+<td class="instruction">DEFW 7030</td>
+<td class="comment-0" rowspan="1"></td>
+</tr>
+<tr>
+<td class="address-1"><span id="62236"></span>62236</td>
+<td class="instruction">DEFW 19468</td>
+<td class="comment-0" rowspan="1"></td>
+</tr>
+<tr>
+<td class="address-1"><span id="62238"></span>62238</td>
+<td class="instruction">DEFW 15872</td>
 <td class="comment-0" rowspan="1"></td>
 </tr>
 </table>
@@ -1612,8 +1667,8 @@ Next: <a href="62240.html">62240</a>
 </tr>
 </table>
 <footer>
-<div class="release"></div>
-<div class="copyright">&copy; 1984 Firebird Software Ltd<br />&copy; 2026 ArcadeGeek LTD.</div>
+<div class="release">The Wild Bunch RAM disassembly 20261231</div>
+<div class="copyright">&#169; 1984 Firebird Software Ltd<br />&#169; 2026 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/thewildbunch/">Source code</a>.</div>
 <div><a href="../../asm/E9CF.html">Switch to hexadecimal</a>.</div>
