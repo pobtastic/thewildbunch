@@ -306,7 +306,7 @@
 5008 IF I(INT PI)>O AND I(5)<=O AND I(6)>=O OR I(4)>O AND I(5)>O AND I(6)<=O THEN LET M$="YOUR BULLETS DIDN'T FIT YOUR GUN": GO TO VAL "5012"
 5010 LET Y=O: LET M$="YOU WERE NOT FAST ENOUGH!": GO TO VAL "5018"
 5012 LET Y=U
-5019 POKE 23606,247: POKE 23607,242: PRINT " !""#$ %",," &'()* +";TAB 25;",-.     /0123 4";TAB 25;"567    89:;<= >";TAB 25;"?@A    BCDEF G";TAB 0;"HIJKL MN",,"OP QRSTU VW";TAB 21;"XYZ\] ↑_£abcdefghijklm";TAB 20;"no   pqrst uvwxyz   {|}~©"
+5019 POKE 23606,247: POKE 23607,242: PRINT " !""#$ %",," &'()* +";TAB 25;",-.     /0123 4";TAB 25;"567    89:;<= >";TAB 25;"?@A    B█CDEF G";TAB 0;"HIJ█KL MN████",,"OP QRSTU VW██";TAB 21;"XYZ\] ↑_£abcdefghijklm█";TAB 20;"no   pqrst uvwxyz   {|}~©"
 5030 POKE 23607,245: PRINT AT 8,13;"!      ""# $%&'()* +,-./0123456789     :;< = >?@AB C   DEFGHIJKLMNO    PQR STUVWXYZ[\]↑_£abcdefghij    klmno pqrstuv wxyz{|}~ ©"
 5050 POKE 23607,248: PRINT AT 12,11;"!""#$   %&'()*  +,-./012345   6789:      ;<=>?@ABC D EFGHIJKLM█NOP";TAB 21;"QRS██TUVW X  YZ[\██]↑_";TAB 24;"£a███bcdefg███hi";TAB 25;"jkl████████mnop";TAB 26;"qrstuv███wxy";TAB 28;"z {|█}~©";TAB 32
 5070 POKE VAL "23606",VAL "254": POKE VAL "23607",VAL "251": PRINT "£[]{";TAB 0;"}";TAB 32

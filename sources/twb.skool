@@ -2817,8 +2817,8 @@ b$5CCB DEFB $00,$01,$37,$00,$08,$08,$08,$08 ; {Line 1: RANDOMIZE USR ((PEEK
  $A7CB DEFB $0D                             ; }
  $A7CC DEFB $13,$9B,$A3,$01,$F4,$32,$33,$36 ; {Line 5019: POKE 23606,247: POKE 23607,242: PRINT " !""#$ %",,"
  $A7D4 DEFB $30,$36,$0E,$00,$00,$36,$5C,$00 ; &'()* +";TAB 25;",-.     /0123 4";TAB 25;"567    89:;<= >";TAB 25;"?@A
- $A7DC DEFB $2C,$32,$34,$37,$0E,$00,$00,$F7 ; BCDEF G";TAB 0;"HIJKL MN",,"OP QRSTU VW";TAB 21;"XYZ\] ↑_£abcdefghijklm";TAB
- $A7E4 DEFB $00,$00,$3A,$F4,$32,$33,$36,$30 ; 20;"no   pqrst uvwxyz   {|}~©".
+ $A7DC DEFB $2C,$32,$34,$37,$0E,$00,$00,$F7 ; B█CDEF G";TAB 0;"HIJ█KL MN████",,"OP QRSTU VW██";TAB 21;"XYZ\]
+ $A7E4 DEFB $00,$00,$3A,$F4,$32,$33,$36,$30 ; ↑_£abcdefghijklm█";TAB 20;"no   pqrst uvwxyz   {|}~©".
  $A7EC DEFB $37,$0E,$00,$00,$37,$5C,$00,$2C ;
  $A7F4 DEFB $32,$34,$32,$0E,$00,$00,$F2,$00 ;
  $A7FC DEFB $00,$3A,$F5,$22,$10,$00,$11,$07 ;
@@ -5083,7 +5083,7 @@ c$E933 LD IX,$0000     ; Clear #REGix.
  $E990 LDIR            ; }
 ; The ROM needs this value in #REGhl' to return safely to BASIC.
  $E992 EXX             ; Switch to the shadow registers.
- $E993 LD HL,$2758     ; Set #REGhl' to #N$2758.
+ $E993 LD HL,$2758     ; Point #REGhl' at #SKOOLKID$26C9,$2758(end_calc).
  $E996 EXX             ; Switch back to the normal registers.
  $E997 EI              ; Enable interrupts.
 ; The stub isn't needed again, so remove everything from #R$E933 up to
@@ -5117,7 +5117,7 @@ b$E9A7 DEFB $75,$00,$00,$01,$00,$00
  $E9B9 DEFB $A8,$E3,$00,$00,$00,$00,$00
 ; String variable q$ ("NOBODY").
  $E9C0 DEFB $51,$06,$00                 ; Name and length.
- $E9C3 DEFM "NOBODY"                    ; "#STR(#PC,$00,$06)".
+ $E9C3 DEFM "NOBODY"                    ; #FONT#($FCFE,attr=$17,chars=$00(#STR(#PC,$00,$06)))(nobody)
 ; End marker.
  $E9C9 DEFB $80
 
@@ -6145,9 +6145,10 @@ u$FCF7 DEFB $00,$00,$00,$00,$00,$00,$00
 
 ; Font
 ;
-; Ninety-six glyphs (codes #N$20-#N$7F). BASIC line 5070 sets
-; #SKOOLKID$5C36(CHARS) to #R$F9F7(#N$FBFE) so character code #N$20
-; reads from here. This is the main game font, and it also holds the map
+; Ninety-six glyphs (codes #N$20-#N$7F). The loader on the tape sets
+; #SKOOLKID$5C36(CHARS) to #R$F9F7(#N$FBFE) before the game loads, so character
+; code #N$20 reads from here. BASIC line 5070 sets it again once the gunfight
+; street has been drawn. This is the main game font, and it also holds the map
 ; symbols, the playing card suits and the gunfight cowboy (the lower-case
 ; letters, printed by lines 5120, 5200, 5250 and 5300). Occupies the top of
 ; RAM, overlapping the Spectrum's default UDG area.

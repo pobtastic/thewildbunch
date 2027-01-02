@@ -1,4 +1,4 @@
-; Copyright 2026 Paul Maddern (paul@arcadegeek.co.uk)
+; Copyright 2027 Paul Maddern (paul@arcadegeek.co.uk)
 
 [Page:Basic]
 PageContent=#INCLUDE(BasicBody)
@@ -28,7 +28,7 @@ which control codes hide from <code>LIST</code>, then the real tokenised program
 with line 15's header deliberately corrupted so listing stops. This page is a
 recovered <code>LIST</code> of that program (507 lines). The opening of line 15
 is taken from the data which the loader stub copies over the start of the
-program (see #R$5B01); everything else is taken from the post-load snapshot.</p>
+program (see #R$5B01); the rest of it is taken from the post-load snapshot.</p>
 <p>Line 1 enters the machine-code stub with
 <code>RANDOMIZE USR (VARS-116)</code>. The digits in the line are
 <code>5</code>, <code>6</code>, <code>2</code> and <code>140</code>, but the
@@ -37,6 +37,22 @@ hidden floating-point values are <code>23627</code>, <code>23628</code>,
 In this snapshot that is #R$E933. The tap2sna start address
 #R$E973 sits further into the same stub. Game logic, text and data are
 the BASIC below; the stub only finishes loading and then starts the game.</p>
+<p>Before the game, the tape has a short loader program called
+<code>WILD BUNCH</code>. It's protected in the same way, with the same false
+line 1 and the same machine-code stub, and is shown here with its real opening
+put back. This listing comes from the tape, as the loader isn't in the snapshot.
+It loads the data from #R$F320 onwards (the coordinates for the
+pictures, the gunfight street and the game's font), then the loading screen.
+Line 4 makes the keys click for longer, turns on CAPS LOCK and selects the
+#R$FCFE(game's own font). Line 5 then loads the game.</p>
+<pre class="basic" style="white-space:pre; overflow:auto; font-size:12px; line-height:1.35">
+   1 REM &amp;quot;WILD BUNCH&amp;quot;
+   2 CLEAR 62239: LOAD &amp;quot;DATA&amp;quot;CODE 62240,3292
+   3 PAPER 0: BORDER 0: INK 0: CLS : LOAD &amp;quot;&amp;quot;SCREEN$ : PRINT AT 18,31;&amp;quot;&amp;quot;
+   4 POKE 23609,50: POKE 23658,8: POKE 23606,254: POKE 23607,251: LET O=0: LET U=1: LET HC=O: LET B=1
+   5 LOAD &amp;quot;WB&amp;quot;
+</pre>
+<p>This is the game itself:</p>
 <pre class="basic" style="white-space:pre; overflow:auto; font-size:12px; line-height:1.35">
    1 RANDOMIZE USR ((PEEK 23627)+((PEEK 23628)*256)-116)
   15 PAPER R: CLS : PRINT AT 6,9;&amp;quot;HOWDY PARDNER!&amp;quot;: PRINT : PRINT TAB 4;&amp;quot;WHAT NAME DO YOU GO BY?&amp;quot;: INPUT &amp;quot;ENTER NAME &amp;quot;; LINE N$: IF N$=&amp;quot;&amp;quot; THEN GO TO VAL &amp;quot;15&amp;quot;
@@ -346,7 +362,7 @@ the BASIC below; the stub only finishes loading and then starts the game.</p>
 5008 IF I(INT PI)&amp;gt;O AND I(5)&amp;lt;=O AND I(6)&amp;gt;=O OR I(4)&amp;gt;O AND I(5)&amp;gt;O AND I(6)&amp;lt;=O THEN LET M$=&amp;quot;YOUR BULLETS DIDN&amp;#x27;T FIT YOUR GUN&amp;quot;: GO TO VAL &amp;quot;5012&amp;quot;
 5010 LET Y=O: LET M$=&amp;quot;YOU WERE NOT FAST ENOUGH!&amp;quot;: GO TO VAL &amp;quot;5018&amp;quot;
 5012 LET Y=U
-5019 POKE 23606,247: POKE 23607,242: PRINT &amp;quot; !&amp;quot;&amp;quot;#$ %&amp;quot;,,&amp;quot; &amp;amp;&amp;#x27;()* +&amp;quot;;TAB 25;&amp;quot;,-.     /0123 4&amp;quot;;TAB 25;&amp;quot;567    89:;&amp;lt;= &amp;gt;&amp;quot;;TAB 25;&amp;quot;?@A    BCDEF G&amp;quot;;TAB 0;&amp;quot;HIJKL MN&amp;quot;,,&amp;quot;OP QRSTU VW&amp;quot;;TAB 21;&amp;quot;XYZ\] ↑_£abcdefghijklm&amp;quot;;TAB 20;&amp;quot;no   pqrst uvwxyz   {|}~©&amp;quot;
+5019 POKE 23606,247: POKE 23607,242: PRINT &amp;quot; !&amp;quot;&amp;quot;#$ %&amp;quot;,,&amp;quot; &amp;amp;&amp;#x27;()* +&amp;quot;;TAB 25;&amp;quot;,-.     /0123 4&amp;quot;;TAB 25;&amp;quot;567    89:;&amp;lt;= &amp;gt;&amp;quot;;TAB 25;&amp;quot;?@A    B█CDEF G&amp;quot;;TAB 0;&amp;quot;HIJ█KL MN████&amp;quot;,,&amp;quot;OP QRSTU VW██&amp;quot;;TAB 21;&amp;quot;XYZ\] ↑_£abcdefghijklm█&amp;quot;;TAB 20;&amp;quot;no   pqrst uvwxyz   {|}~©&amp;quot;
 5030 POKE 23607,245: PRINT AT 8,13;&amp;quot;!      &amp;quot;&amp;quot;# $%&amp;amp;&amp;#x27;()* +,-./0123456789     :;&amp;lt; = &amp;gt;?@AB C   DEFGHIJKLMNO    PQR STUVWXYZ[\]↑_£abcdefghij    klmno pqrstuv wxyz{|}~ ©&amp;quot;
 5050 POKE 23607,248: PRINT AT 12,11;&amp;quot;!&amp;quot;&amp;quot;#$   %&amp;amp;&amp;#x27;()*  +,-./012345   6789:      ;&amp;lt;=&amp;gt;?@ABC D EFGHIJKLM█NOP&amp;quot;;TAB 21;&amp;quot;QRS██TUVW X  YZ[\██]↑_&amp;quot;;TAB 24;&amp;quot;£a███bcdefg███hi&amp;quot;;TAB 25;&amp;quot;jkl████████mnop&amp;quot;;TAB 26;&amp;quot;qrstuv███wxy&amp;quot;;TAB 28;&amp;quot;z {|█}~©&amp;quot;;TAB 32
 5070 POKE VAL &amp;quot;23606&amp;quot;,VAL &amp;quot;254&amp;quot;: POKE VAL &amp;quot;23607&amp;quot;,VAL &amp;quot;251&amp;quot;: PRINT &amp;quot;£[]{&amp;quot;;TAB 0;&amp;quot;}&amp;quot;;TAB 32

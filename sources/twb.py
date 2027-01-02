@@ -1,4 +1,4 @@
-# Copyright 2026 Paul Maddern (paul@arcadegeek.co.uk)
+# Copyright 2027 Paul Maddern (paul@arcadegeek.co.uk)
 """HtmlWriter for The Wild Bunch.
 
 The game's pictures are drawn by its BASIC program, using PRINT, PLOT, DRAW and
@@ -51,7 +51,7 @@ TOP_GRADE_STAR = (
 
 # Lines 9870 and 9871.
 PRISONER = (
-    (108, 95, (28, 0, PI)), (126, 73, (-3, 1)), (116, 86, (12, 0, -PI)),
+    (108, 95, (28, 0, PI)), (126, 73, (-3, 2)), (116, 86, (12, 0, -PI)),
     (127, 110, (5, 3, -PI / 2)), (117, 110, (-5, 3, PI / 2)),
     (147, 72, (6, -8, -PI / 2)), (97, 72, (-6, -8, PI / 2)),
 )
@@ -59,8 +59,8 @@ PRISONER = (
 # Lines 7010 to 7065.
 FACE = (
     (117, 135, (-7, -17), (18, -10), (0, 15), (10, 12), (8, -17), (-18, -10)),
-    (127, 123, (-10, 12), (10, -9), (11, 9)), (145, 120, (15, -1), (-32, -12)),
-    (127, 106, (-32, 12), (15, 1)), (111, 112, (6, -30)),
+    (127, 123, (-10, 12), (10, -9), (11, 9)), (145, 120, (15, -2), (-32, -12)),
+    (127, 106, (-32, 12), (15, 2)), (111, 112, (6, -30)),
     (145, 112, (-6, -30), (-22, 0, -PI)), (132, 82), (131, 83, (-7, 0)),
     (123, 82), (126, 90), (128, 90), (127, 92), (127, 95), (127, 97),
     (127, 98), (127, 101), (116, 104), (116, 105, (3, 0)), (119, 104),
@@ -121,22 +121,22 @@ WANTED_BANNER = (
     '  \x8d\x8c\x8c\x8a\x84\x8e\x8c\x82'
 )
 
-# Two of the posters: a feature of the face (if it can be seen), the reward and
-# the text.
+# Two of the posters: a feature of the face (if it can be seen), the reward at
+# the start of the game and the text.
 WANTED_POSTERS = {
-    'longbough': ('none', 150, (
+    'longbough': ('none', 100, (
         (15, 9, 'HARRY LONGBOUGH'),
         (16, 6, 'ALIAS-THE SUNDANCE KID'),
         (17, 2, 'FOR-MURDER:HORSE AND CATTLE'),
-        (18, 1, 'RUSTLING:BANK AND TRAIN ROBBERY'),
-        (20, 1, 'DESCRIPTION-LIMPS WITH LEFT LEG')
+        (18, 0, 'RUSTLING:BANK AND TRAIN ROBBERY'),
+        (20, 0, 'DESCRIPTION-LIMPS WITH LEFT LEG')
     )),
-    'logan': ('patch-on-left-eye', 250, (
+    'logan': ('patch-on-left-eye', 100, (
         (15, 10, 'HARVEY LOGAN'),
         (16, 2, 'ALIAS-KID CURRY:TOM CAPEHART:'),
-        (17, 2, 'BOB NEVILLES'),
+        (17, 1, 'BOB NEVILLES'),
         (18, 3, 'FOR-MURDER:TRAIN ROBBERY'),
-        (20, 1, 'DESCRIPTION-SEE PICTURE')
+        (20, 0, 'DESCRIPTION-SEE PICTURE')
     ))
 }
 

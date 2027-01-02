@@ -1,4 +1,4 @@
-; Copyright Firebird Software Ltd 1984, 2026 ArcadeGeek LTD.
+; Copyright Firebird Software Ltd 1984, 2027 ArcadeGeek LTD.
 ; Label naming is loosely based on Action_ActionName_SubAction e.g.
 ; Print_HighScore_Loop.
 
@@ -589,8 +589,8 @@ N $5D06 Corrupted line 15 (LIST protection).
   $A7C3,$09 Line 5012: LET Y=U.
   $A7CC,$01A7 Line 5019: POKE 23606,247: POKE 23607,242: PRINT " !""#$ %",,"
 . &'()* +";TAB 25;",-.     /0123 4";TAB 25;"567    89:;<= >";TAB 25;"?@A   
-. BCDEF G";TAB 0;"HIJKL MN",,"OP QRSTU VW";TAB 21;"XYZ\] ↑_£abcdefghijklm";TAB
-. 20;"no   pqrst uvwxyz   {|}~©".
+. B█CDEF G";TAB 0;"HIJ█KL MN████",,"OP QRSTU VW██";TAB 21;"XYZ\]
+. ↑_£abcdefghijklm█";TAB 20;"no   pqrst uvwxyz   {|}~©".
   $A973,$FF Line 5030: POKE 23607,245: PRINT AT 8,13;"!      ""# $%&'()*
 . +,-./0123456789     :;< = >?@AB C   DEFGHIJKLMNO    PQR
 . STUVWXYZ[\]↑_£abcdefghij    klmno pqrstuv wxyz{|}~ ©".
@@ -1013,7 +1013,7 @@ N $E98A Replace the decoy line with the real opening of line 15, which makes the
   $E98A,$08 Copy #N$3E bytes from #R$5B01 over *#SKOOLKID$5C53(PROG).
 N $E992 The ROM needs this value in #REGhl' to return safely to BASIC.
   $E992,$01 Switch to the shadow registers.
-  $E993,$03 Set #REGhl' to #N$2758.
+  $E993,$03 Point #REGhl' at #SKOOLKID$26C9,$2758(end_calc).
   $E996,$01 Switch back to the normal registers.
   $E997,$01 Enable interrupts.
 N $E998 The stub isn't needed again, so remove everything from #R$E933 up to
@@ -1042,7 +1042,7 @@ N $E9B9 Numeric variable hc (#N$00).
   $E9B9,$07
 N $E9C0 String variable q$ ("NOBODY").
   $E9C0,$03 Name and length.
-T $E9C3,$06 "#STR(#PC,$00,$06)".
+T $E9C3,$06 #FONT#($FCFE,attr=$17,chars=$00(#STR(#PC,$00,$06)))(nobody)
 N $E9C9 End marker.
   $E9C9,$01
 
@@ -1124,9 +1124,10 @@ u $FCF7
 
 b $FCFE Font
 @ $FCFE label=Font
-D $FCFE Ninety-six glyphs (codes #N$20-#N$7F). BASIC line 5070 sets
-. #SKOOLKID$5C36(CHARS) to #R$F9F7(#N$FBFE) so character code #N$20
-. reads from here. This is the main game font, and it also holds the map
+D $FCFE Ninety-six glyphs (codes #N$20-#N$7F). The loader on the tape sets
+. #SKOOLKID$5C36(CHARS) to #R$F9F7(#N$FBFE) before the game loads, so character
+. code #N$20 reads from here. BASIC line 5070 sets it again once the gunfight
+. street has been drawn. This is the main game font, and it also holds the map
 . symbols, the playing card suits and the gunfight cowboy (the lower-case
 . letters, printed by lines 5120, 5200, 5250 and 5300). Occupies the top of
 . RAM, overlapping the Spectrum's default UDG area.

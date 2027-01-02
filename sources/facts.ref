@@ -1,4 +1,4 @@
-; Copyright 2026 Paul Maddern (paul@arcadegeek.co.uk)
+; Copyright 2027 Paul Maddern (paul@arcadegeek.co.uk)
 
 [Fact:hiddenLine:Hidden First Line]
 Line 1 of the BASIC program at #R$5CCB starts with five cursor-lefts, then sets

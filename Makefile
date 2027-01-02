@@ -1,4 +1,4 @@
-# Copyright 2026 Paul Maddern (paul@arcadegeek.co.uk)
+# Copyright 2027 Paul Maddern (paul@arcadegeek.co.uk)
 SNAPSHOT = TheWildBunch.z80
 T2S = thewildbunch.t2s
 

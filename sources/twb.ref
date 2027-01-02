@@ -1,4 +1,4 @@
-; Copyright 2026 Paul Maddern (paul@arcadegeek.co.uk)
+; Copyright 2027 Paul Maddern (paul@arcadegeek.co.uk)
 
 ;
 ; SkoolKit ref file for The Wild Bunch
@@ -17,8 +17,8 @@ HtmlWriterClass=:twb.WildBunchHtmlWriter
 [Game]
 Game=The Wild Bunch
 Logo=#LOGO0,0(logo)
-Release=The Wild Bunch RAM disassembly 20261231
-Copyright=&#169; 1984 Firebird Software Ltd<br />&#169; 2026 ArcadeGeek LTD.
+Release=The Wild Bunch RAM disassembly 20270102
+Copyright=&#169; 1984 Firebird Software Ltd<br />&#169; 2027 ArcadeGeek LTD.
 Repository=https://github.com/pobtastic/thewildbunch/
 Canonical=https://skoolkit.arcadegeek.co.uk/thewildbunch/
 GameIndexUrl=https://skoolkit.arcadegeek.co.uk/thewildbunch/
@@ -26,8 +26,26 @@ OgImage=https://skoolkit.arcadegeek.co.uk/thewildbunch/images/logo.png
 LinkInternalOperands=1
 AddressAnchor={address#IF({base}==16)(:04x)}
 
-[PageHeaders]
+[Titles+]
+Asm-g=Game Status Buffer entry at {entry[address]}
+GameStatusBuffer=Game Status Buffer
+GraphicGlitches=Graphic Glitches
+MemoryMap=Memory Map
+UnusedMap=Unused Addresses
+
+[PageHeaders+]
+Asm-g=Game Status Buffer
 GameIndex=The complete<>RAM disassembly
+
+[Index:DataTables:Data Tables And Buffers]
+GameStatusBuffer
+
+[Index:MemoryMaps:Memory Maps]
+MemoryMap
+RoutinesMap
+DataMap
+MessagesMap
+UnusedMap
 
 [Index:Graphics:Graphics And Sound]
 Graphics

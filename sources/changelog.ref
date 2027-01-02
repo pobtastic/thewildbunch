@@ -1,7 +1,16 @@
-; Copyright 2026 Paul Maddern (paul@arcadegeek.co.uk)
+; Copyright 2027 Paul Maddern (paul@arcadegeek.co.uk)
 
 [Page:Changelog]
 SectionType=BulletPoints
+
+[Changelog:20270102]
+-
+
+- Added the tape loader to the #LINK(Basic)(BASIC listing) page.
+- Corrected line 5019 in the BASIC listing, which had some characters missing.
+- Corrected the faces, text and rewards on the wanted posters.
+- Corrected the prisoner screen.
+- Documented where the game's font is first selected (see #R$FCFE).
 
 [Changelog:20231223]
 -
