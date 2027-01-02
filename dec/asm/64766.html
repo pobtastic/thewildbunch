@@ -9,8 +9,8 @@
 <meta property="og:description" content="The Wild Bunch: Data at 64766. Complete ZX Spectrum RAM disassembly." />
 <meta property="og:site_name" content="ArcadeGeek" />
 <meta property="og:type" content="article" />
-<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/thewildbunch/asm/64766.html" />
-<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/thewildbunch/asm/64766.html" />
+<link rel="canonical" href="https://skoolkit.arcadegeek.co.uk/thewildbunch/asm/FCFE.html" />
+<meta property="og:url" content="https://skoolkit.arcadegeek.co.uk/thewildbunch/asm/FCFE.html" />
 <meta property="og:image" content="https://skoolkit.arcadegeek.co.uk/thewildbunch/images/logo.png" />
 <meta name="twitter:card" content="summary_large_image" />
 <script type="application/ld+json">
@@ -40,7 +40,7 @@
 "name": "The Wild Bunch",
 "gamePlatform": "ZX Spectrum"
 }
-,"url": "https://skoolkit.arcadegeek.co.uk/thewildbunch/asm/64766.html"
+,"url": "https://skoolkit.arcadegeek.co.uk/thewildbunch/asm/FCFE.html"
 ,"image": "https://skoolkit.arcadegeek.co.uk/thewildbunch/images/logo.png"
 },
 {
@@ -62,7 +62,7 @@
 "@type": "ListItem",
 "position": 3,
 "name": "Data at 64766"
-,"item": "https://skoolkit.arcadegeek.co.uk/thewildbunch/asm/64766.html"
+,"item": "https://skoolkit.arcadegeek.co.uk/thewildbunch/asm/FCFE.html"
 }
 ]
 }
@@ -99,7 +99,7 @@ Next: <a href="65534.html">65534</a>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Ninety-six glyphs (codes 32-127). BASIC line 5070 sets <a rel="noopener nofollow" href="https://skoolkit.ca/disassemblies/rom/asm/23606.html">CHARS</a> to <a href="63991.html">64510</a> so character code 32 reads from here. This is the main game font, and it also holds the map symbols, the playing card suits and the gunfight cowboy (the lower-case letters, printed by lines 5120, 5200, 5250 and 5300). Occupies the top of RAM, overlapping the Spectrum's default UDG area.
+Ninety-six glyphs (codes 32-127). The loader on the tape sets <a rel="noopener nofollow" href="https://skoolkit.ca/disassemblies/rom/asm/23606.html">CHARS</a> to <a href="63991.html">64510</a> before the game loads, so character code 32 reads from here. BASIC line 5070 sets it again once the gunfight street has been drawn. This is the main game font, and it also holds the map symbols, the playing card suits and the gunfight cowboy (the lower-case letters, printed by lines 5120, 5200, 5250 and 5300). Occupies the top of RAM, overlapping the Spectrum's default UDG area.
 </div>
 </div>
 </td>
@@ -693,8 +693,8 @@ Next: <a href="65534.html">65534</a>
 </tr>
 </table>
 <footer>
-<div class="release">The Wild Bunch RAM disassembly 20261231</div>
-<div class="copyright">&#169; 1984 Firebird Software Ltd<br />&#169; 2026 ArcadeGeek LTD.</div>
+<div class="release">The Wild Bunch RAM disassembly 20270102</div>
+<div class="copyright">&#169; 1984 Firebird Software Ltd<br />&#169; 2027 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/thewildbunch/">Source code</a>.</div>
 <div><a href="../../asm/FCFE.html">Switch to hexadecimal</a>.</div>

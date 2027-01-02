@@ -88,7 +88,7 @@ which control codes hide from <code>LIST</code>, then the real tokenised program
 with line 15's header deliberately corrupted so listing stops. This page is a
 recovered <code>LIST</code> of that program (507 lines). The opening of line 15
 is taken from the data which the loader stub copies over the start of the
-program (see <a href="../asm/23297.html">Bootstrap_Workspace</a>); everything else is taken from the post-load snapshot.</p>
+program (see <a href="../asm/23297.html">Bootstrap_Workspace</a>); the rest of it is taken from the post-load snapshot.</p>
 <p>Line 1 enters the machine-code stub with
 <code>RANDOMIZE USR (VARS-116)</code>. The digits in the line are
 <code>5</code>, <code>6</code>, <code>2</code> and <code>140</code>, but the
@@ -97,6 +97,22 @@ hidden floating-point values are <code>23627</code>, <code>23628</code>,
 In this snapshot that is <a href="../asm/59699.html">Run_Bootstrap</a>. The tap2sna start address
 <a href="../asm/59699.html#59763">Run_Bootstrap_Apply</a> sits further into the same stub. Game logic, text and data are
 the BASIC below; the stub only finishes loading and then starts the game.</p>
+<p>Before the game, the tape has a short loader program called
+<code>WILD BUNCH</code>. It's protected in the same way, with the same false
+line 1 and the same machine-code stub, and is shown here with its real opening
+put back. This listing comes from the tape, as the loader isn't in the snapshot.
+It loads the data from <a href="../asm/62240.html">Plot_Points</a> onwards (the coordinates for the
+pictures, the gunfight street and the game's font), then the loading screen.
+Line 4 makes the keys click for longer, turns on CAPS LOCK and selects the
+<a href="../asm/64766.html">game's own font</a>. Line 5 then loads the game.</p>
+<pre class="basic" style="white-space:pre; overflow:auto; font-size:12px; line-height:1.35">
+1 REM &quot;WILD BUNCH&quot;
+2 CLEAR 62239: LOAD &quot;DATA&quot;CODE 62240,3292
+3 PAPER 0: BORDER 0: INK 0: CLS : LOAD &quot;&quot;SCREEN$ : PRINT AT 18,31;&quot;&quot;
+4 POKE 23609,50: POKE 23658,8: POKE 23606,254: POKE 23607,251: LET O=0: LET U=1: LET HC=O: LET B=1
+5 LOAD &quot;WB&quot;
+</pre>
+<p>This is the game itself:</p>
 <pre class="basic" style="white-space:pre; overflow:auto; font-size:12px; line-height:1.35">
 1 RANDOMIZE USR ((PEEK 23627)+((PEEK 23628)*256)-116)
 15 PAPER R: CLS : PRINT AT 6,9;&quot;HOWDY PARDNER!&quot;: PRINT : PRINT TAB 4;&quot;WHAT NAME DO YOU GO BY?&quot;: INPUT &quot;ENTER NAME &quot;; LINE N$: IF N$=&quot;&quot; THEN GO TO VAL &quot;15&quot;
@@ -406,7 +422,7 @@ the BASIC below; the stub only finishes loading and then starts the game.</p>
 5008 IF I(INT PI)&gt;O AND I(5)&lt;=O AND I(6)&gt;=O OR I(4)&gt;O AND I(5)&gt;O AND I(6)&lt;=O THEN LET M$=&quot;YOUR BULLETS DIDN&#x27;T FIT YOUR GUN&quot;: GO TO VAL &quot;5012&quot;
 5010 LET Y=O: LET M$=&quot;YOU WERE NOT FAST ENOUGH!&quot;: GO TO VAL &quot;5018&quot;
 5012 LET Y=U
-5019 POKE 23606,247: POKE 23607,242: PRINT &quot; !&quot;&quot;#$ %&quot;,,&quot; &amp;&#x27;()* +&quot;;TAB 25;&quot;,-.     /0123 4&quot;;TAB 25;&quot;567    89:;&lt;= &gt;&quot;;TAB 25;&quot;?@A    BCDEF G&quot;;TAB 0;&quot;HIJKL MN&quot;,,&quot;OP QRSTU VW&quot;;TAB 21;&quot;XYZ\] ↑_£abcdefghijklm&quot;;TAB 20;&quot;no   pqrst uvwxyz   {|}~©&quot;
+5019 POKE 23606,247: POKE 23607,242: PRINT &quot; !&quot;&quot;#$ %&quot;,,&quot; &amp;&#x27;()* +&quot;;TAB 25;&quot;,-.     /0123 4&quot;;TAB 25;&quot;567    89:;&lt;= &gt;&quot;;TAB 25;&quot;?@A    B█CDEF G&quot;;TAB 0;&quot;HIJ█KL MN████&quot;,,&quot;OP QRSTU VW██&quot;;TAB 21;&quot;XYZ\] ↑_£abcdefghijklm█&quot;;TAB 20;&quot;no   pqrst uvwxyz   {|}~©&quot;
 5030 POKE 23607,245: PRINT AT 8,13;&quot;!      &quot;&quot;# $%&amp;&#x27;()* +,-./0123456789     :;&lt; = &gt;?@AB C   DEFGHIJKLMNO    PQR STUVWXYZ[\]↑_£abcdefghij    klmno pqrstuv wxyz{|}~ ©&quot;
 5050 POKE 23607,248: PRINT AT 12,11;&quot;!&quot;&quot;#$   %&amp;&#x27;()*  +,-./012345   6789:      ;&lt;=&gt;?@ABC D EFGHIJKLM█NOP&quot;;TAB 21;&quot;QRS██TUVW X  YZ[\██]↑_&quot;;TAB 24;&quot;£a███bcdefg███hi&quot;;TAB 25;&quot;jkl████████mnop&quot;;TAB 26;&quot;qrstuv███wxy&quot;;TAB 28;&quot;z {|█}~©&quot;;TAB 32
 5070 POKE VAL &quot;23606&quot;,VAL &quot;254&quot;: POKE VAL &quot;23607&quot;,VAL &quot;251&quot;: PRINT &quot;£[]{&quot;;TAB 0;&quot;}&quot;;TAB 32
@@ -607,8 +623,8 @@ the BASIC below; the stub only finishes loading and then starts the game.</p>
 9999 INK 9: BEEP .5,O: PAUSE O: GO TO VAL &quot;15&quot;
 </pre>
 <footer>
-<div class="release">The Wild Bunch RAM disassembly 20261231</div>
-<div class="copyright">&#169; 1984 Firebird Software Ltd<br />&#169; 2026 ArcadeGeek LTD.</div>
+<div class="release">The Wild Bunch RAM disassembly 20270102</div>
+<div class="copyright">&#169; 1984 Firebird Software Ltd<br />&#169; 2027 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/thewildbunch/">Source code</a>.</div>
 <div><a href="../../reference/basic.html">Switch to hexadecimal</a>.</div>

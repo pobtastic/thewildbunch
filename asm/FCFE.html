@@ -99,7 +99,7 @@ Next: <a href="FFFE.html">FFFE</a>
 <td class="routine-comment" colspan="5">
 <div class="details">
 <div class="paragraph">
-Ninety-six glyphs (codes 20-7F). BASIC line 5070 sets <a rel="noopener nofollow" href="https://skoolkit.ca/disassemblies/rom/hex/asm/5C36.html">CHARS</a> to <a href="F9F7.html">FBFE</a> so character code 20 reads from here. This is the main game font, and it also holds the map symbols, the playing card suits and the gunfight cowboy (the lower-case letters, printed by lines 5120, 5200, 5250 and 5300). Occupies the top of RAM, overlapping the Spectrum's default UDG area.
+Ninety-six glyphs (codes 20-7F). The loader on the tape sets <a rel="noopener nofollow" href="https://skoolkit.ca/disassemblies/rom/hex/asm/5C36.html">CHARS</a> to <a href="F9F7.html">FBFE</a> before the game loads, so character code 20 reads from here. BASIC line 5070 sets it again once the gunfight street has been drawn. This is the main game font, and it also holds the map symbols, the playing card suits and the gunfight cowboy (the lower-case letters, printed by lines 5120, 5200, 5250 and 5300). Occupies the top of RAM, overlapping the Spectrum's default UDG area.
 </div>
 </div>
 </td>
@@ -693,8 +693,8 @@ Next: <a href="FFFE.html">FFFE</a>
 </tr>
 </table>
 <footer>
-<div class="release">The Wild Bunch RAM disassembly 20261231</div>
-<div class="copyright">&#169; 1984 Firebird Software Ltd<br />&#169; 2026 ArcadeGeek LTD.</div>
+<div class="release">The Wild Bunch RAM disassembly 20270102</div>
+<div class="copyright">&#169; 1984 Firebird Software Ltd<br />&#169; 2027 ArcadeGeek LTD.</div>
 <div class="created">Created using <a href="https://skoolkit.ca">SkoolKit</a> 10.2.</div>
 <div class="repository">Link to <a rel="noopener nofollow" href="https://github.com/pobtastic/thewildbunch/">Source code</a>.</div>
 <div><a href="../dec/asm/64766.html">Switch to decimal</a>.</div>
